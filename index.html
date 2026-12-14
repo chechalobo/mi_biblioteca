@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f5">
-<meta name="application-version" content="1.9.5">
+<meta name="application-version" content="1.9.6">
 <title>Mi Biblioteca</title>
 <style>
 :root{
@@ -139,11 +139,15 @@
   <aside>
     <div class="brand"><span class="brandmark">B</span> Mi Biblioteca</div>
     <nav class="nav"><button class="active" data-page="library">▦ &nbsp; Mi biblioteca</button><button data-page="search">⌕ &nbsp; Buscar libros</button><button data-page="notes">✎ &nbsp; Notas y citas</button></nav>
-    <div class="side-note"><div id="driveStatus" class="status"><i class="dot"></i> Conectando con Drive…</div><p id="accountLabel">Cuenta Google</p><p>Tu biblioteca se guarda en tu propio Google Drive.</p><button class="btn" id="logoutBtn">Cambiar de cuenta / salir</button><p class="version-label">Mi Biblioteca · v1.9.5</p></div>
+    <div class="side-note"><div id="driveStatus" class="status"><i class="dot"></i> Conectando con Drive…</div><p id="accountLabel">Cuenta Google</p><p>Tu biblioteca se guarda en tu propio Google Drive.</p><button class="btn" id="logoutBtn">Cambiar de cuenta / salir</button><p class="version-label">Mi Biblioteca · v1.9.6</p></div>
   </aside>
   <main class="main">
     <div class="top"><div><div class="eyebrow">Tu espacio de lectura</div><h1 class="h1" id="pageTitle">Mi biblioteca</h1><p class="sub" id="pageSub">Todos tus libros, en un solo lugar.</p></div><div class="actions">
   <button class="btn" id="themeBtn" type="button">☀ Tema claro</button>
+<select class="btn" id="languageBtn" aria-label="Interface language">
+  <option value="en">English</option>
+  <option value="es">Español</option>
+</select>
   <span id="syncStatus" class="status"><i class="dot"></i> Sin sincronizar</span>
   <button class="btn" id="syncBtn">↻ Sincronizar</button>
   <button class="btn primary" id="addBtn">＋ Añadir libro</button>
@@ -175,8 +179,55 @@ window.normalizeLanguage = function(value){
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.9.5';
-const $ = id => document.getElementById(id);
+const APP_VERSION = '1.9.6';
+// Idioma de la interfaz
+let uiLanguage = localStorage.getItem('miBibliotecaLanguage') || 'en';
+
+
+function applyUiLanguage() {
+  const languageBtn = $('languageBtn');
+  if (languageBtn) languageBtn.value = uiLanguage;
+
+  const en = uiLanguage === 'en';
+  document.documentElement.lang = en ? 'en' : 'es';
+  document.title = en ? 'My Library' : 'Mi Biblioteca';
+
+  const translations = {
+    '.brand': en ? 'My Library' : 'Mi Biblioteca',
+    '.side-note > p:nth-of-type(2)': en
+      ? 'Your library is saved in your own Google Drive.'
+      : 'Tu biblioteca se guarda en tu propio Google Drive.',
+    '.eyebrow': en ? 'Your reading space' : 'Tu espacio de lectura',
+    '.nav button[data-page="library"]': en ? '▦  My library' : '▦  Mi biblioteca',
+    '.nav button[data-page="search"]': en ? '⌕  Search books' : '⌕  Buscar libros',
+    '.nav button[data-page="notes"]': en ? '✎  Notes and quotes' : '✎  Notas y citas',
+    '.mobile-nav button[data-page="library"]': en ? 'Library' : 'Biblioteca',
+    '.mobile-nav button[data-page="search"]': en ? 'Search' : 'Buscar',
+    '.mobile-nav button[data-page="notes"]': en ? 'Notes and quotes' : 'Notas y citas',
+    '#themeBtn': en
+      ? (uiTheme === 'dark' ? '☀ Light theme' : '🌙 Dark theme')
+      : (uiTheme === 'dark' ? '☀ Tema claro' : '🌙 Tema oscuro'),
+    '#syncBtn': en ? '↻ Sync' : '↻ Sincronizar',
+    '#addBtn': en ? '＋ Add book' : '＋ Añadir libro'
+  };
+
+  Object.entries(translations).forEach(([selector, text]) => {
+    document.querySelectorAll(selector).forEach(element => {
+      element.textContent = text;
+    });
+  });
+
+  page(currentPage);
+}
+
+
+applyUiLanguage();
+
+$('languageBtn')?.addEventListener('change', () => {
+  uiLanguage = $('languageBtn').value;
+  localStorage.setItem('miBibliotecaLanguage', uiLanguage);
+  applyUiLanguage();
+});
 // Preferencia de tema
 let uiTheme = localStorage.getItem('miBibliotecaTheme') || 'dark';
 
