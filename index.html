@@ -41,6 +41,13 @@
 .meta-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.universe-badge{display:inline-flex;max-width:100%;font-size:11px;background:#f0eafa;color:#65458a;border:1px solid #e3d8f1;border-radius:999px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.format-badge{display:inline-flex;max-width:100%;font-size:11px;background:#edf0f2;color:#53616b;border:1px solid #dfe4e7;border-radius:999px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topic-badge{display:inline-flex;max-width:100%;font-size:10px;background:#f4f4f1;color:#666;border:1px solid #e7e7e1;border-radius:999px;padding:3px 7px}.series-badge{display:inline-flex;max-width:100%;font-size:11px;line-height:1.35;background:#e8f0f8;color:#315b7d;border:1px solid #d5e3f0;border-radius:999px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
 .book-series strong,.result-series strong{color:#315b7d}
 @media(max-width:720px){.genre-picker-options{grid-template-columns:1fr}.genre-custom{flex-wrap:wrap}}
+
+/* Corrección del selector de géneros: las reglas generales de .field input estaban estirando las casillas como si fueran campos de texto. */
+.genre-picker-options{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;padding:10px 0 4px!important;gap:7px!important}
+.field .genre-picker-options label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;gap:9px!important;margin:0!important;padding:3px 4px!important;text-align:left!important;font-size:13px!important;font-weight:400!important;line-height:1.4!important}
+.field .genre-picker-options label span{display:block!important;flex:1 1 auto!important;min-width:0!important;text-align:left!important}
+.field .genre-picker-options input[type="checkbox"]{display:inline-block!important;appearance:auto!important;-webkit-appearance:checkbox!important;position:static!important;flex:0 0 16px!important;width:16px!important;min-width:16px!important;max-width:16px!important;height:16px!important;min-height:16px!important;margin:0!important;padding:0!important;border:initial!important;box-shadow:none!important;vertical-align:middle!important;accent-color:var(--accent)!important}
+.genre-search{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;text-align:left!important}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
