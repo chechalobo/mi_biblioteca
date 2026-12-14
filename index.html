@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.10.1">
+    <meta name="application-version" content="1.10.2">
     <title>My Library</title>
     <style>
       :root {
@@ -1433,7 +1433,7 @@
     <script>
       (() => {
           'use strict';
-          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.10.1').trim();
+          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.10.2').trim();
           const $ = id => document.getElementById(id);
           let uiTheme = localStorage.getItem('miBibliotecaTheme') || 'dark';
           let uiLanguage = localStorage.getItem('miBibliotecaLanguage') || 'en';
@@ -1650,6 +1650,9 @@ coverSearchButton: 'Search covers',
 coverSearchTitle: 'Choose a cover',
 coverSearchNone: 'No covers found',
 coverChoose: 'Choose',
+coverUrlLabel: 'Paste a cover image URL',
+coverApplyUrl: 'Use this cover',
+coverSearchResultsTitle: 'Available covers',
               statusValues: {
                 Leído: 'Read',
                 Leyendo: 'Reading',
@@ -1855,6 +1858,9 @@ coverSearchButton: 'Buscar portadas',
 coverSearchTitle: 'Elegir portada',
 coverSearchNone: 'No se encontraron portadas',
 coverChoose: 'Elegir',
+coverUrlLabel: 'Pega la URL de una portada',
+coverApplyUrl: 'Usar esta portada',
+coverSearchResultsTitle: 'Portadas encontradas',
               statusValues: {
                 Leído: 'Leído',
                 Leyendo: 'Leyendo',
@@ -2168,14 +2174,57 @@ coverChoose: 'Elegir',
             return book.cover ? `<img class="${cls}" src="${esc(book.cover)}" alt="${esc(t('bookDetailCoverAlt', book.title))}" loading="lazy" onerror="this.style.display='none'">` : `<div class="cover-empty">▤</div>`;
           }
  
+
 async function searchBookCovers(book) {
   const query = [book.title, book.author].filter(Boolean).join(' ');
   if (!query) return toast(t('toastSearchEmpty'));
 
-  const container = $('coverSearchResults');
-  if (!container) return;
+  openModal(t('coverSearchTitle'), `
+    <div class="field">
+      <label>${esc(t('coverUrlLabel'))}</label>
+      <input id="manualCoverUrl" type="url" placeholder="https://...">
+      <div id="manualCoverPreview" style="margin-top:10px"></div>
+      <button type="button" class="btn primary" id="applyManualCover">
+        ${esc(t('coverApplyUrl'))}
+      </button>
+    </div>
+    <hr style="margin:18px 0;border-color:var(--border)">
+    <h3>${esc(t('coverSearchResultsTitle'))}</h3>
+    <p class="muted">${esc(t('searching'))}</p>
+    <div id="coverSearchResults" class="search-results"
+         style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;max-height:45vh;overflow-y:auto;padding:6px"></div>
+  `);
 
-  container.innerHTML = `<p class="muted">${esc(t('searching'))}</p>`;
+  const container = $('coverSearchResults');
+
+  $('manualCoverUrl').addEventListener('input', () => {
+    const url = $('manualCoverUrl').value.trim();
+    $('manualCoverPreview').innerHTML = url
+      ? `<img src="${esc(url)}" style="width:90px;height:130px;object-fit:contain" onerror="this.style.display='none'">`
+      : '';
+  });
+
+  $('applyManualCover').onclick = () => {
+    const url = $('manualCoverUrl').value.trim();
+    if (!url) return;
+    applySelectedCover(url);
+  };
+
+  function applySelectedCover(url) {
+    const form = $('bookForm');
+    const input = form?.elements.namedItem('cover');
+    if (input) input.value = url;
+
+    const preview = form?.querySelector('.detail-cover');
+    if (preview) {
+      preview.outerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+    } else {
+      const trigger = $('coverEditorTrigger');
+      if (trigger) trigger.innerHTML =
+        `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+    }
+    closeModal();
+  }
 
   let results = [];
 
@@ -2217,10 +2266,11 @@ async function searchBookCovers(book) {
   }
 
   container.innerHTML = results.map((item, index) => `
-    <div class="panel" style="display:inline-flex;vertical-align:top;flex-direction:column;align-items:center;width:130px;padding:10px;margin:5px">
+    <div class="panel" style="display:flex;flex-direction:column;align-items:center;padding:10px;gap:7px">
       <img src="${esc(item.cover)}" alt="" loading="lazy"
-        style="width:100px;height:145px;object-fit:contain">
+        style="width:90px;height:130px;object-fit:contain">
       <small>${esc(item.source)}</small>
+      <small style="text-align:center">${esc(item.title)}</small>
       <button type="button" class="btn primary" data-cover-index="${index}">
         ${esc(t('coverChoose'))}
       </button>
@@ -2230,17 +2280,7 @@ async function searchBookCovers(book) {
   container.querySelectorAll('[data-cover-index]').forEach(button => {
     button.onclick = () => {
       const selected = results[Number(button.dataset.coverIndex)];
-      const form = $('bookForm');
-      const input = form?.elements.namedItem('cover');
-
-      if (input) input.value = selected.cover;
-
-      const preview = form?.querySelector('.detail-cover');
-      if (preview) {
-        preview.outerHTML = `<img class="detail-cover" src="${esc(selected.cover)}" alt="" onerror="this.style.display='none'">`;
-      }
-
-      toast(t('coverChoose'));
+      applySelectedCover(selected.cover);
     };
   });
 }
@@ -2711,14 +2751,13 @@ async function searchBookCovers(book) {
             const statusRead = statusValues['Leído'],
               statusReading = statusValues['Leyendo'],
               statusPending = statusValues['Pendiente'];
-            openModal(title, `<form id="bookForm"><div class="detail-layout"><div>${coverHtml(b,'detail-cover')}
-<input type="hidden" name="cover" value="${esc(b.cover || '')}">
-<div style="margin-top:12px">
-  <button type="button" class="btn" id="searchBookCovers">
-    ${esc(t('coverSearchButton'))}
-  </button>
-</div>
-<div id="coverSearchResults" class="search-results"></div></div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${genrePickerHtml(extractLegacyMetadata(b).genre)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblStarted'))}</label><input name="started" type="date" value="${esc(b.started)}"></div><div class="field"><label>${esc(t('lblFinished'))}</label><input name="finished" type="date" value="${esc(b.finished)}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+            openModal(title, `<form id="bookForm"><div class="detail-layout"><div>
+  <div id="coverEditorTrigger" class="cover-editor-trigger"
+       title="Editar portada" style="cursor:pointer">
+    ${coverHtml(b,'detail-cover')}
+  </div>
+  <input type="hidden" name="cover" value="${esc(b.cover || '')}">
+</div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${genrePickerHtml(extractLegacyMetadata(b).genre)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblStarted'))}</label><input name="started" type="date" value="${esc(b.started)}"></div><div class="field"><label>${esc(t('lblFinished'))}</label><input name="finished" type="date" value="${esc(b.finished)}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
             document.querySelectorAll('.genre-choice').forEach(x => x.addEventListener('change', updateGenrePicker));
             $('genreSearchInput').addEventListener('input', e => {
               const q = e.target.value.trim().toLowerCase();
@@ -2797,13 +2836,13 @@ async function searchBookCovers(book) {
                 toast(err.message);
               }
             };
-            $('searchBookCovers').onclick = () => {
-              const form = $('bookForm');
-              searchBookCovers({
-                title: form.elements.title.value,
-                author: form.elements.author.value
-              });
-            };
+$('coverEditorTrigger').onclick = () => {
+  const form = $('bookForm');
+  searchBookCovers({
+    title: form.elements.title.value,
+    author: form.elements.author.value
+  });
+};
             if (b.id) $('deleteBook').onclick = async () => {
               if (!confirm(t('confirmDeleteBook'))) return;
               books = books.filter(x => x.id !== b.id);
