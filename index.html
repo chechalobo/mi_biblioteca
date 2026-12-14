@@ -2864,74 +2864,100 @@
             try { await saveData(); toast(editing ? t('toastQuoteUpdated') : t('toastQuoteAdded')); refresh(); } catch (err) { book.quotes = previous; toast(err.message); }
           };
         }
-        function renderSearchResults() {
-          const container = $('searchResults'); if (!container) return;
-          container.classList.toggle('list-mode', searchViewMode === 'list');
-          $('gridViewBtn').classList.toggle('active', searchViewMode === 'grid');
-          $('listViewBtn').classList.toggle('active', searchViewMode === 'list');
-          $('gridViewBtn').setAttribute('aria-pressed', String(searchViewMode === 'grid'));
-          $('listViewBtn').setAttribute('aria-pressed', String(searchViewMode === 'list'));
-          const genreFilter = $('searchGenreFilter').value, seriesFilter = $('searchSeriesFilter').value, universeFilter = $('searchUniverseFilter').value, formatFilter = $('searchFormatFilter').value;
-          const shown = searchResultsData.map((b, i) => ({ ...b, _index: i, _meta: extractLegacyMetadata(b) }))
-            .filter(b => (!genreFilter || splitGenres(b._meta.genre).includes(genreFilter)) && (!seriesFilter || b._meta.series === seriesFilter) && (!universeFilter || b._meta.universe === universeFilter) && (!formatFilter || b._meta.format === formatFilter));
-          container.innerHTML = shown.length ? shown.map(b => ` < article class = "result" > $ {
-                  b.cover ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" b.cover ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" onerror="this.style.display='none'">` : '<div class="result-cover">▤</div>'>` : '<div class="result-cover">▤</div>'
-                } < div class = "result-info" > < div class = "result-title"
-                title = "${esc(b.title)}" > $ {
-                  esc(b.title)
-                } < /div><div class="result-meta" title="${esc(b.author)}">${esc(b.author||t('unknownAuthor'))}</div > < div class = "result-meta"
-                title = "${esc(b.language||t('languageUnavailable'))}" > $ {
-                  esc(b.language || t('languageUnavailable'))
-                }·
-                $ {
-                  esc(b.year || t('yearUnknown'))
-                } < /div>${b._meta.series?`<div class="result-series"><span class="series-badge">${esc(t('seriesBadge', b._meta.series))}</span > < /div>`:''}${splitGenres(b._meta.genre).length?`<div class="result-genres">${splitGenres(b._meta.genre).map(g=>`<span class="genre-badge">${esc(g)}</span > `).join('')}</div>`: `<div class="result-meta">${esc(t('genreUnavailable'))}</div>`
-              }
-              $ {
-                b._meta.universe ? `<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', b._meta.universe))}</span></div>` : ''
-              }
-              $ {
-                b._meta.format ? `<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', b._meta.format))}</span></div>` : ''
-              }
-              $ {
-                b._meta.audience ? `<div class="meta-badges"><span class="topic-badge">${esc(t('audienceBadge', b._meta.audience))}</span></div>` : ''
-              }
-              $ {
-                b._meta.topics.length ? `<div class="meta-badges">${b._meta.topics.slice(0,4).map(t=>`<span class="topic-badge">${esc(t)}</span>`).join('')}</div>` : ''
-              } < /div><button class="btn primary" data-result="${b._index}">${esc(t('addBtnShort'))}</button > < /article>`).join('') : `<div class="empty" style="grid-column:1/ - 1 ">${esc(t('noFilterResults'))}</div>`;
-              container.querySelectorAll('[data-result]').forEach(btn => btn.onclick = async () => {
-                const b = searchResultsData[Number(btn.dataset.result)];
-                const existing = books.find(x => b.isbn && x.isbn === b.isbn);
-                if (existing) {
-                  toast(t('toastIsbnExists'));
-                  btn.textContent = t('toastAlreadyAdded');
-                  btn.disabled = true;
-                  return;
-                }
-                const added = {
-                  ...b,
-                  seriesOrder: b.seriesOrder || '',
-                  id: uid(),
-                  status: 'Pendiente',
-                  notes: '',
-                  quotes: [],
-                  addedAt: new Date().toISOString()
-                };
-                books.unshift(added);
-                render();
-                btn.textContent = t('toastSaving');
-                btn.disabled = true;
-                try {
-                  await saveData();
-                  btn.textContent = t('toastAdded');
-                  toast(t('toastBookAdded'));
-                } catch (e) {
-                  btn.textContent = t('toastRetry');
-                  btn.disabled = false;
-                  toast(e.message);
-                }
-              });
-            }
+
+function renderSearchResults() {
+  const container = $('searchResults');
+  if (!container) return;
+
+  container.classList.toggle('list-mode', searchViewMode === 'list');
+  $('gridViewBtn').classList.toggle('active', searchViewMode === 'grid');
+  $('listViewBtn').classList.toggle('active', searchViewMode === 'list');
+  $('gridViewBtn').setAttribute('aria-pressed', String(searchViewMode === 'grid'));
+  $('listViewBtn').setAttribute('aria-pressed', String(searchViewMode === 'list'));
+
+  const genreFilter = $('searchGenreFilter').value;
+  const seriesFilter = $('searchSeriesFilter').value;
+  const universeFilter = $('searchUniverseFilter').value;
+  const formatFilter = $('searchFormatFilter').value;
+
+  const shown = searchResultsData
+    .map((b, i) => ({ ...b, _index: i, _meta: extractLegacyMetadata(b) }))
+    .filter(b =>
+      (!genreFilter || splitGenres(b._meta.genre).includes(genreFilter)) &&
+      (!seriesFilter || b._meta.series === seriesFilter) &&
+      (!universeFilter || b._meta.universe === universeFilter) &&
+      (!formatFilter || b._meta.format === formatFilter)
+    );
+
+  container.innerHTML = shown.length
+    ? shown.map(b => `
+      <article class="result">
+        ${
+          b.cover
+            ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" onerror="this.style.display='none'">`
+            : '<div class="result-cover">▤</div>'
+        }
+        <div class="result-info">
+          <div class="result-title" title="${esc(b.title)}">${esc(b.title)}</div>
+          <div class="result-meta" title="${esc(b.author)}">${esc(b.author || t('unknownAuthor'))}</div>
+          <div class="result-meta" title="${esc(b.language || t('languageUnavailable'))}">
+            ${esc(b.language || t('languageUnavailable'))} · ${esc(b.year || t('yearUnknown'))}
+          </div>
+          ${b._meta.series ? `<div class="result-series"><span class="series-badge">${esc(t('seriesBadge', b._meta.series))}</span></div>` : ''}
+          ${splitGenres(b._meta.genre).length
+            ? `<div class="result-genres">${splitGenres(b._meta.genre).map(g => `<span class="genre-badge">${esc(g)}</span>`).join('')}</div>`
+            : `<div class="result-meta">${esc(t('genreUnavailable'))}</div>`
+          }
+          ${b._meta.universe ? `<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', b._meta.universe))}</span></div>` : ''}
+          ${b._meta.format ? `<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', b._meta.format))}</span></div>` : ''}
+          ${b._meta.audience ? `<div class="meta-badges"><span class="topic-badge">${esc(t('audienceBadge', b._meta.audience))}</span></div>` : ''}
+          ${b._meta.topics.length ? `<div class="meta-badges">${b._meta.topics.slice(0, 4).map(topic => `<span class="topic-badge">${esc(topic)}</span>`).join('')}</div>` : ''}
+        </div>
+        <button class="btn primary" data-result="${b._index}">${esc(t('addBtnShort'))}</button>
+      </article>
+    `).join('')
+    : `<div class="empty" style="grid-column:1/-1">${esc(t('noFilterResults'))}</div>`;
+
+  container.querySelectorAll('[data-result]').forEach(btn => {
+    btn.onclick = async () => {
+      const b = searchResultsData[Number(btn.dataset.result)];
+      const existing = books.find(x => b.isbn && x.isbn === b.isbn);
+
+      if (existing) {
+        toast(t('toastIsbnExists'));
+        btn.textContent = t('toastAlreadyAdded');
+        btn.disabled = true;
+        return;
+      }
+
+      const added = {
+        ...b,
+        seriesOrder: b.seriesOrder || '',
+        id: uid(),
+        status: 'Pendiente',
+        notes: '',
+        quotes: [],
+        addedAt: new Date().toISOString()
+      };
+
+      books.unshift(added);
+      render();
+      btn.textContent = t('toastSaving');
+      btn.disabled = true;
+
+      try {
+        await saveData();
+        btn.textContent = t('toastAdded');
+        toast(t('toastBookAdded'));
+      } catch (e) {
+        btn.textContent = t('toastRetry');
+        btn.disabled = false;
+        toast(e.message);
+      }
+    };
+  });
+}
+
 
             function selectedSearchLanguages() {
               const anyLanguage = $('anyLanguage');
