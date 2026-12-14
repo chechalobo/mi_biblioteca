@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.10.3">
+    <meta name="application-version" content="1.10.4">
     <title>My Library</title>
     <style>
       :root {
@@ -52,27 +52,28 @@
         grid-template-columns: 245px minmax(0, 1fr)
       }
 
-aside {
-  border-right: 1px solid var(--line);
-  background: var(--panel);
-  padding: 26px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-height: 100vh;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-}
+      aside {
+        border-right: 1px solid var(--line);
+        background: var(--panel);
+        padding: 26px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-height: 100vh;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
 
-.side-spacer {
-  flex: 1;
-}
+      .side-spacer {
+        flex: 1;
+      }
 
-.side-note {
-  flex-shrink: 0;
-}
+      .side-note {
+        flex-shrink: 0;
+      }
+
       .brand {
         display: flex;
         align-items: center;
@@ -436,8 +437,7 @@ aside {
         padding: 9px 12px;
         border: 1px solid var(--line);
         border-radius: 11px;
-        background: #fff
-      }
+background: var(--panel)      }
 
       .bookshelf.list-mode .book .cover,
       .bookshelf.list-mode .book .cover-empty {
@@ -470,7 +470,7 @@ aside {
 
       .bookshelf.list-mode .book-genres {
         font-size: 11px;
-        color: #66543b
+        color: var(--muted)
       }
 
       .library-toolbar {
@@ -518,16 +518,16 @@ aside {
         z-index: 10
       }
 
-.modal {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  width: min(760px, 100%);
-  max-height: 92dvh;
-  overflow: auto;
-  padding: 22px;
-  box-shadow: 0 24px 80px rgba(0,0,0,.55);
-}
+      .modal {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        width: min(760px, 100%);
+        max-height: 92dvh;
+        overflow: auto;
+        padding: 22px;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+      }
 
       .modal-head {
         display: flex;
@@ -1322,32 +1322,17 @@ aside {
       <div id="loginVersion" class="login-version"></div>
     </div>
     <div id="appView" class="app hidden">
-<aside>
-  <div class="brand">
-    <span class="brandmark">B</span>
-    <span data-i18n="appName">My Library</span>
-  </div>
-
-  <nav class="nav">
-    <button class="active" data-page="library" data-i18n="navLibrary">▦ My library</button>
-    <button data-page="search" data-i18n="navSearch">⌕ Search books</button>
-    <button data-page="notes" data-i18n="navNotes">✎ Notes and quotes</button>
-  </nav>
-
-  <div class="side-spacer"></div>
-
-  <div class="side-note">
-    <div id="driveStatus" class="status">
-      <i class="dot"></i>
-      <span data-i18n="connectingDrive">Connecting to Drive…</span>
-    </div>
-    <p id="accountLabel" data-i18n="googleAccount">Google account</p>
-    <p data-i18n="driveNote">Your library is stored in your own Google Drive.</p>
-    <button class="btn" id="logoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
-  </div>
-
-  <p class="version-label" id="sideVersionLabel"></p>
-</aside>
+      <aside>
+        <div class="brand"><span class="brandmark">B</span><span data-i18n="appName">My Library</span></div>
+        <nav class="nav"><button class="active" data-page="library" data-i18n="navLibrary">▦ My library</button><button data-page="search" data-i18n="navSearch">⌕ Search books</button><button data-page="notes" data-i18n="navNotes">✎ Notes and quotes</button></nav>
+        <div class="side-spacer"></div>
+        <div class="side-note">
+          <div id="driveStatus" class="status"><i class="dot"></i><span data-i18n="connectingDrive">Connecting to Drive…</span></div>
+          <p id="accountLabel" data-i18n="googleAccount">Google account</p>
+          <p data-i18n="driveNote">Your library is stored in your own Google Drive.</p><button class="btn" id="logoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
+        </div>
+        <p class="version-label" id="sideVersionLabel"></p>
+      </aside>
       <main class="main">
         <div class="top">
           <div>
@@ -1416,15 +1401,14 @@ aside {
         <div id="modalContent"></div>
       </div>
     </div>
-<div id="coverModalWrap" class="modal-wrap hidden" style="z-index:20;background:rgba(0,0,0,.78)">
-  <div class="modal" style="background:var(--panel);border:1px solid var(--border);max-width:900px">
-    <div class="modal-head">
-      <h2 id="coverModalTitle">Editar portada</h2>
-      <button class="x" id="closeCoverModal" aria-label="Close">×</button>
+    <div id="coverModalWrap" class="modal-wrap hidden" style="z-index:20;background:rgba(0,0,0,.78)">
+      <div class="modal" style="background:var(--panel);border:1px solid var(--border);max-width:900px">
+        <div class="modal-head">
+          <h2 id="coverModalTitle">Editar portada</h2><button class="x" id="closeCoverModal" aria-label="Close">×</button>
+        </div>
+        <div id="coverModalContent"></div>
+      </div>
     </div>
-    <div id="coverModalContent"></div>
-  </div>
-</div>
     <div id="toast" class="toast hidden"></div>
     <script>
       window.normalizeLanguage = function(value) {
@@ -1467,11 +1451,35 @@ aside {
         };
         return languages[key] || raw.charAt(0).toUpperCase() + raw.slice(1);
       };
+window.displayLanguage = function(value) {
+  const language = normalizeLanguage(value);
+  if (!language) return '';
+
+  const names = {
+    English: ['English', 'inglés'],
+    Spanish: ['Spanish', 'español'],
+    French: ['French', 'francés'],
+    German: ['German', 'alemán'],
+    Italian: ['Italian', 'italiano'],
+    Portuguese: ['Portuguese', 'portugués'],
+    Dutch: ['Dutch', 'neerlandés'],
+    Russian: ['Russian', 'ruso'],
+    Japanese: ['Japanese', 'japonés'],
+    Chinese: ['Chinese', 'chino'],
+    Korean: ['Korean', 'coreano'],
+    Arabic: ['Arabic', 'árabe'],
+    Catalan: ['Catalan', 'catalán']
+  };
+
+  const pair = names[language];
+  if (!pair) return language;
+  return pair[uiLanguage === 'es' ? 1 : 0];
+};
     </script>
     <script>
       (() => {
           'use strict';
-          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.10.3').trim();
+          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.10.4').trim();
           const $ = id => document.getElementById(id);
           let uiTheme = localStorage.getItem('miBibliotecaTheme') || 'dark';
           let uiLanguage = localStorage.getItem('miBibliotecaLanguage') || 'en';
@@ -1684,13 +1692,13 @@ aside {
               anyLanguageLabel: 'Any language',
               bookDetailCoverAlt: title => `Cover of ${title}`,
               resultCoverAlt: title => `Cover of ${title}`,
-coverSearchButton: 'Search covers',
-coverSearchTitle: 'Choose a cover',
-coverSearchNone: 'No covers found',
-coverChoose: 'Choose',
-coverUrlLabel: 'Paste a cover image URL',
-coverApplyUrl: 'Use this cover',
-coverSearchResultsTitle: 'Available covers',
+              coverSearchButton: 'Search covers',
+              coverSearchTitle: 'Choose a cover',
+              coverSearchNone: 'No covers found',
+              coverChoose: 'Choose',
+              coverUrlLabel: 'Paste a cover image URL',
+              coverApplyUrl: 'Use this cover',
+              coverSearchResultsTitle: 'Available covers',
               statusValues: {
                 Leído: 'Read',
                 Leyendo: 'Reading',
@@ -1892,13 +1900,13 @@ coverSearchResultsTitle: 'Available covers',
               anyLanguageLabel: 'Cualquier idioma',
               bookDetailCoverAlt: title => `Portada de ${title}`,
               resultCoverAlt: title => `Portada de ${title}`,
-coverSearchButton: 'Buscar portadas',
-coverSearchTitle: 'Elegir portada',
-coverSearchNone: 'No se encontraron portadas',
-coverChoose: 'Elegir',
-coverUrlLabel: 'Pega la URL de una portada',
-coverApplyUrl: 'Usar esta portada',
-coverSearchResultsTitle: 'Portadas encontradas',
+              coverSearchButton: 'Buscar portadas',
+              coverSearchTitle: 'Elegir portada',
+              coverSearchNone: 'No se encontraron portadas',
+              coverChoose: 'Elegir',
+              coverUrlLabel: 'Pega la URL de una portada',
+              coverApplyUrl: 'Usar esta portada',
+              coverSearchResultsTitle: 'Portadas encontradas',
               statusValues: {
                 Leído: 'Leído',
                 Leyendo: 'Leyendo',
@@ -2208,124 +2216,91 @@ coverSearchResultsTitle: 'Portadas encontradas',
             setSync(t('savedToDrive'), true);
           }
 
-          function coverHtml(book, cls = 'cover') {
-            return book.cover ? `<img class="${cls}" src="${esc(book.cover)}" alt="${esc(t('bookDetailCoverAlt', book.title))}" loading="lazy" onerror="this.style.display='none'">` : `<div class="cover-empty">▤</div>`;
-          }
- 
-
-async function searchBookCovers(book) {
-  const query = [book.title, book.author].filter(Boolean).join(' ');
-  if (!query) return toast(t('toastSearchEmpty'));
-
-$('coverModalTitle').textContent = t('coverSearchTitle');
-$('coverModalContent').innerHTML = `
-    <div class="field">
-      <label>${esc(t('coverUrlLabel'))}</label>
-      <input id="manualCoverUrl" type="url" placeholder="https://...">
-      <div id="manualCoverPreview" style="margin-top:10px"></div>
-      <button type="button" class="btn primary" id="applyManualCover">
+function coverHtml(book, cls = 'cover') {
+  return book.cover
+    ? `<img class="${cls}" src="${esc(book.cover)}"
+        alt="${esc(t('bookDetailCoverAlt', book.title))}"
+        loading="lazy"
+        onerror="this.outerHTML='<div class=&quot;cover-empty&quot;>▤</div>'">`
+    : `<div class="cover-empty">▤</div>`;
+}
+          async function searchBookCovers(book) {
+            const query = [book.title, book.author].filter(Boolean).join(' ');
+            if (!query) return toast(t('toastSearchEmpty'));
+            $('coverModalTitle').textContent = t('coverSearchTitle');
+            $('coverModalContent').innerHTML = `
+    <div class="field"><label>${esc(t('coverUrlLabel'))}</label><input id="manualCoverUrl" type="url" placeholder="https://..."><div id="manualCoverPreview" style="margin-top:10px"></div><button type="button" class="btn primary" id="applyManualCover">
         ${esc(t('coverApplyUrl'))}
-      </button>
-    </div>
-    <hr style="margin:18px 0;border-color:var(--border)">
-    <h3>${esc(t('coverSearchResultsTitle'))}</h3>
-    <p class="muted">${esc(t('searching'))}</p>
-    <div id="coverSearchResults" class="search-results"
+      </button></div><hr style="margin:18px 0;border-color:var(--border)"><h3>${esc(t('coverSearchResultsTitle'))}</h3><p class="muted">${esc(t('searching'))}</p><div id="coverSearchResults" class="search-results"
          style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;max-height:45vh;overflow-y:auto;padding:6px"></div>
   `;
-  $('coverModalWrap').classList.remove('hidden');
-$('closeCoverModal').onclick = () => {
-  $('coverModalWrap').classList.add('hidden');
-};
-  const container = $('coverSearchResults');
+            $('coverModalWrap').classList.remove('hidden');
+            $('closeCoverModal').onclick = () => {
+              $('coverModalWrap').classList.add('hidden');
+            };
+            const container = $('coverSearchResults');
+            $('manualCoverUrl').addEventListener('input', () => {
+              const url = $('manualCoverUrl').value.trim();
+              $('manualCoverPreview').innerHTML = url ? `<img src="${esc(url)}" style="width:90px;height:130px;object-fit:contain" onerror="this.style.display='none'">` : '';
+            });
+            $('applyManualCover').onclick = () => {
+              const url = $('manualCoverUrl').value.trim();
+              if (!url) return;
+              applySelectedCover(url);
+            };
 
-  $('manualCoverUrl').addEventListener('input', () => {
-    const url = $('manualCoverUrl').value.trim();
-    $('manualCoverPreview').innerHTML = url
-      ? `<img src="${esc(url)}" style="width:90px;height:130px;object-fit:contain" onerror="this.style.display='none'">`
-      : '';
-  });
-
-  $('applyManualCover').onclick = () => {
-    const url = $('manualCoverUrl').value.trim();
-    if (!url) return;
-    applySelectedCover(url);
-  };
-
-  function applySelectedCover(url) {
-    const form = $('bookForm');
-    const input = form?.elements.namedItem('cover');
-    if (input) input.value = url;
-
-    const preview = form?.querySelector('.detail-cover');
-    if (preview) {
-      preview.outerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
-    } else {
-      const trigger = $('coverEditorTrigger');
-      if (trigger) trigger.innerHTML =
-        `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
-    }
-$('coverModalWrap').classList.add('hidden');  }
-
-  let results = [];
-
-  const requests = await Promise.allSettled([
-    fetch('https://www.googleapis.com/books/v1/volumes?q=' +
-      encodeURIComponent(query) + '&maxResults=20&printType=books')
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(d => (d.items || []).map(v => {
-        const x = v.volumeInfo || {};
-        return {
-          cover: x.imageLinks?.thumbnail?.replace('http:', 'https:').replace('&edge=curl', '') || '',
-          title: x.title || '',
-          author: (x.authors || []).join(', '),
-          source: 'Google Books'
-        };
-      })),
-    fetch('https://openlibrary.org/search.json?q=' +
-      encodeURIComponent(query) + '&limit=20&fields=title,author_name,cover_i')
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(d => (d.docs || []).map(v => ({
-        cover: v.cover_i
-          ? `https://covers.openlibrary.org/b/id/${v.cover_i}-M.jpg`
-          : '',
-        title: v.title || '',
-        author: (v.author_name || []).join(', '),
-        source: 'Open Library'
-      })))
-  ]);
-
-  for (const result of requests) {
-    if (result.status === 'fulfilled') results.push(...result.value);
-  }
-
-  results = results.filter(x => x.cover);
-
-  if (!results.length) {
-    container.innerHTML = `<p class="empty">${esc(t('coverSearchNone'))}</p>`;
-    return;
-  }
-
-  container.innerHTML = results.map((item, index) => `
-    <div class="panel" style="display:flex;flex-direction:column;align-items:center;padding:10px;gap:7px">
-      <img src="${esc(item.cover)}" alt="" loading="lazy"
-        style="width:90px;height:130px;object-fit:contain">
-      <small>${esc(item.source)}</small>
-      <small style="text-align:center">${esc(item.title)}</small>
-      <button type="button" class="btn primary" data-cover-index="${index}">
+            function applySelectedCover(url) {
+              const form = $('bookForm');
+              const input = form?.elements.namedItem('cover');
+              if (input) input.value = url;
+              const preview = form?.querySelector('.detail-cover');
+              if (preview) {
+                preview.outerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+              } else {
+                const trigger = $('coverEditorTrigger');
+                if (trigger) trigger.innerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+              }
+              $('coverModalWrap').classList.add('hidden');
+            }
+            let results = [];
+            const requests = await Promise.allSettled([
+              fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=20&printType=books').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => (d.items || []).map(v => {
+                const x = v.volumeInfo || {};
+                return {
+                  cover: x.imageLinks?.thumbnail?.replace('http:', 'https:').replace('&edge=curl', '') || '',
+                  title: x.title || '',
+                  author: (x.authors || []).join(', '),
+                  source: 'Google Books'
+                };
+              })),
+              fetch('https://openlibrary.org/search.json?q=' + encodeURIComponent(query) + '&limit=20&fields=title,author_name,cover_i').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => (d.docs || []).map(v => ({
+                cover: v.cover_i ? `https://covers.openlibrary.org/b/id/${v.cover_i}-M.jpg` : '',
+                title: v.title || '',
+                author: (v.author_name || []).join(', '),
+                source: 'Open Library'
+              })))
+            ]);
+            for (const result of requests) {
+              if (result.status === 'fulfilled') results.push(...result.value);
+            }
+            results = results.filter(x => x.cover);
+            if (!results.length) {
+              container.innerHTML = `<p class="empty">${esc(t('coverSearchNone'))}</p>`;
+              return;
+            }
+            container.innerHTML = results.map((item, index) => `
+    <div class="panel" style="display:flex;flex-direction:column;align-items:center;padding:10px;gap:7px"><img src="${esc(item.cover)}" alt="" loading="lazy"
+        style="width:90px;height:130px;object-fit:contain"><small>${esc(item.source)}</small><small style="text-align:center">${esc(item.title)}</small><button type="button" class="btn primary" data-cover-index="${index}">
         ${esc(t('coverChoose'))}
-      </button>
-    </div>
+      </button></div>
   `).join('');
-
-  container.querySelectorAll('[data-cover-index]').forEach(button => {
-    button.onclick = () => {
-      const selected = results[Number(button.dataset.coverIndex)];
-      applySelectedCover(selected.cover);
-    };
-  });
-}
-
+            container.querySelectorAll('[data-cover-index]').forEach(button => {
+              button.onclick = () => {
+                const selected = results[Number(button.dataset.coverIndex)];
+                applySelectedCover(selected.cover);
+              };
+            });
+          }
           const STANDARD_GENRES = ['Fantasy', 'Science Fiction', 'Mystery', 'Thriller', 'Horror', 'Romance', 'Historical Fiction', 'Literary Fiction', 'Young Adult', 'Children’s Fiction', 'Biography & Memoir', 'History', 'Philosophy', 'Psychology', 'Self-Help', 'Poetry', 'Adventure', 'Comics & Graphic Novels', 'Travel', 'Science'];
 
           function stripGenrePrefix(value) {
@@ -2676,7 +2651,7 @@ $('coverModalWrap').classList.add('hidden');  }
             grid.innerHTML = filtered.length ? filtered.map(b => {
               const meta = extractLegacyMetadata(b);
               const statusLabel = (I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status || t('unknownStatus');
-              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(normalizeLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${genreBadges(meta.genre)}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
+              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${genreBadges(meta.genre)}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
             }).join('') : `<div class="empty" style="grid-column:1/-1"><strong>${books.length?esc(t('emptyResultsTitle')):esc(t('emptyLibraryTitle'))}</strong>${books.length?esc(t('emptyResultsSub')):esc(t('emptyLibrarySub'))}<br><button class="btn primary" style="margin-top:14px" onclick="document.getElementById('searchBooksBtn').click();document.getElementById('bookQuery').focus()">${esc(t('searchBooksCta'))}</button></div>`;
             renderNotes();
           }
@@ -2792,13 +2767,10 @@ $('coverModalWrap').classList.add('hidden');  }
             const statusRead = statusValues['Leído'],
               statusReading = statusValues['Leyendo'],
               statusPending = statusValues['Pendiente'];
-            openModal(title, `<form id="bookForm"><div class="detail-layout"><div>
-  <div id="coverEditorTrigger" class="cover-editor-trigger"
+            openModal(title, `<form id="bookForm"><div class="detail-layout"><div><div id="coverEditorTrigger" class="cover-editor-trigger"
        title="Editar portada" style="cursor:pointer">
     ${coverHtml(b,'detail-cover')}
-  </div>
-  <input type="hidden" name="cover" value="${esc(b.cover || '')}">
-</div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${genrePickerHtml(extractLegacyMetadata(b).genre)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblStarted'))}</label><input name="started" type="date" value="${esc(b.started)}"></div><div class="field"><label>${esc(t('lblFinished'))}</label><input name="finished" type="date" value="${esc(b.finished)}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${genrePickerHtml(extractLegacyMetadata(b).genre)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblStarted'))}</label><input name="started" type="date" value="${esc(b.started)}"></div><div class="field"><label>${esc(t('lblFinished'))}</label><input name="finished" type="date" value="${esc(b.finished)}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
             document.querySelectorAll('.genre-choice').forEach(x => x.addEventListener('change', updateGenrePicker));
             $('genreSearchInput').addEventListener('input', e => {
               const q = e.target.value.trim().toLowerCase();
@@ -2877,13 +2849,13 @@ $('coverModalWrap').classList.add('hidden');  }
                 toast(err.message);
               }
             };
-$('coverEditorTrigger').onclick = () => {
-  const form = $('bookForm');
-  searchBookCovers({
-    title: form.elements.title.value,
-    author: form.elements.author.value
-  });
-};
+            $('coverEditorTrigger').onclick = () => {
+              const form = $('bookForm');
+              searchBookCovers({
+                title: form.elements.title.value,
+                author: form.elements.author.value
+              });
+            };
             if (b.id) $('deleteBook').onclick = async () => {
               if (!confirm(t('confirmDeleteBook'))) return;
               books = books.filter(x => x.id !== b.id);
@@ -3010,391 +2982,393 @@ function renderSearchResults() {
     );
 
   container.innerHTML = shown.length
-    ? shown.map(b => `
-      <article class="result">
-        ${
-          b.cover
-            ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" onerror="this.style.display='none'">`
-            : '<div class="result-cover">▤</div>'
-        }
-        <div class="result-info">
-          <div class="result-title" title="${esc(b.title)}">${esc(b.title)}</div>
-          <div class="result-meta" title="${esc(b.author)}">${esc(b.author || t('unknownAuthor'))}</div>
-          <div class="result-meta" title="${esc(b.language || t('languageUnavailable'))}">
-            ${esc(b.language || t('languageUnavailable'))} · ${esc(b.year || t('yearUnknown'))}
-          </div>
-          ${b._meta.series ? `<div class="result-series"><span class="series-badge">${esc(t('seriesBadge', b._meta.series))}</span></div>` : ''}
-          ${splitGenres(b._meta.genre).length
-            ? `<div class="result-genres">${splitGenres(b._meta.genre).map(g => `<span class="genre-badge">${esc(g)}</span>`).join('')}</div>`
-            : `<div class="result-meta">${esc(t('genreUnavailable'))}</div>`
-          }
-          ${b._meta.universe ? `<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', b._meta.universe))}</span></div>` : ''}
-          ${b._meta.format ? `<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', b._meta.format))}</span></div>` : ''}
-          ${b._meta.audience ? `<div class="meta-badges"><span class="topic-badge">${esc(t('audienceBadge', b._meta.audience))}</span></div>` : ''}
-          ${b._meta.topics.length ? `<div class="meta-badges">${b._meta.topics.slice(0, 4).map(topic => `<span class="topic-badge">${esc(topic)}</span>`).join('')}</div>` : ''}
-        </div>
-        <button class="btn primary" data-result="${b._index}">${esc(t('addBtnShort'))}</button>
-      </article>
-    `).join('')
-    : `<div class="empty" style="grid-column:1/-1">${esc(t('noFilterResults'))}</div>`;
-
-  container.querySelectorAll('[data-result]').forEach(btn => {
-    btn.onclick = async () => {
-      const b = searchResultsData[Number(btn.dataset.result)];
-      const existing = books.find(x => b.isbn && x.isbn === b.isbn);
-
-      if (existing) {
-        toast(t('toastIsbnExists'));
-        btn.textContent = t('toastAlreadyAdded');
-        btn.disabled = true;
-        return;
-      }
-
-      const added = {
-        ...b,
-        seriesOrder: b.seriesOrder || '',
-        id: uid(),
-        status: 'Pendiente',
-        notes: '',
-        quotes: [],
-        addedAt: new Date().toISOString()
-      };
-
-      books.unshift(added);
-      render();
-      btn.textContent = t('toastSaving');
-      btn.disabled = true;
-
-      try {
-        await saveData();
-        btn.textContent = t('toastAdded');
-        toast(t('toastBookAdded'));
-      } catch (e) {
-        btn.textContent = t('toastRetry');
-        btn.disabled = false;
-        toast(e.message);
-      }
-    };
-  });
-}
-
-
-            function selectedSearchLanguages() {
-              const anyLanguage = $('anyLanguage');
-              if (anyLanguage?.checked) return ['any'];
-              return [...document.querySelectorAll('#searchLanguageOptions input:checked')].filter(x => x.value !== 'any').map(x => x.value);
-            }
-
-            function updateLanguageSelectionLabel() {
-              const selected = [...document.querySelectorAll('#searchLanguageOptions input:checked')];
-              const anyLanguage = selected.some(x => x.value === 'any');
-              const labels = selected.filter(x => x.value !== 'any').map(x => x.parentElement.textContent.trim());
-              const el = $('languageSelectionLabel');
-              if (el) el.textContent = anyLanguage ? t('anyLanguageLabel') : labels.length ? labels.join(', ') : t('selectedNone');
-            }
-
-            function updateSearchGenreOptions() {
-              const configs = [
-                ['searchGenreFilter', t('allGenres'), b => splitGenres(extractLegacyMetadata(b).genre)],
-                ['searchSeriesFilter', t('allSeries'), b => [extractLegacyMetadata(b).series]],
-                ['searchUniverseFilter', t('allUniverses'), b => [extractLegacyMetadata(b).universe]],
-                ['searchFormatFilter', t('allFormats'), b => [extractLegacyMetadata(b).format]]
-              ];
-              for (const [id, placeholder, get] of configs) {
-                const select = $(id);
-                if (!select) continue;
-                const old = select.value;
-                const values = [...new Set(searchResultsData.flatMap(get).filter(Boolean))].sort();
-                select.innerHTML = `<option value="">${esc(placeholder)}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-                select.value = values.includes(old) ? old : '';
-              }
-            }
-            async function searchBooks() {
-              const query = $('bookQuery').value.trim();
-              if (!query) return toast(t('toastSearchEmpty'));
-              const languages = selectedSearchLanguages();
-              if (!languages.length) return toast(t('toastSearchNoLang'));
-              $('searchResults').innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(t('searching'))}</div>`;
-              $('searchSourceStatus').textContent = t('sourceConsulting');
-              try {
-                let googleResults = [],
-                  openResults = [],
-                  googleFailed = false,
-                  openFailed = false;
-                const searchLanguages = languages;
-                const googleCalls = searchLanguages.map(async code => {
-                  const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=30&printType=books' + (code === 'any' ? '' : '&langRestrict=' + encodeURIComponent(code));
-                  const r = await fetch(url);
-                  if (!r.ok) throw new Error('Google Books HTTP ' + r.status);
-                  const d = await r.json();
-                  return (d.items || []).map(v => {
-                    const x = v.volumeInfo || {},
-                      published = x.publishedDate || '';
-                    return {
-                      title: x.title || '',
-                      author: (x.authors || []).join(', '),
-                      seriesOrder: x.seriesInfo?.volumeSeries?.[0]?.orderNumber ?? x.seriesInfo?.bookDisplayNumber ?? '',
-                      isbn: (x.industryIdentifiers || []).find(i => i.type === 'ISBN_13')?.identifier || (x.industryIdentifiers || [])[0]?.identifier || '',
-                      published,
-                      year: (published.match(/\d{4}/) || [])[0] || '',
-                      publisher: x.publisher || '',
-                      pages: x.pageCount || '',
-                      language: normalizeLanguage(x.language || (code === 'any' ? '' : code)),
-                      cover: x.imageLinks?.thumbnail?.replace('http:', 'https:').replace('&edge=curl', '') || '',
-                      ...classifyCatalogMetadata(x.categories || x.subjects || x.subject || []),
-                      source: 'Google Books'
-                    };
-                  }).filter(x => x.title);
-                });
-                const googleSettled = await Promise.allSettled(googleCalls);
-                googleSettled.forEach(x => {
-                  if (x.status === 'fulfilled') googleResults.push(...x.value);
-                  else {
-                    googleFailed = true;
-                    console.warn('Google Books:', x.reason);
-                  }
-                });
-                const languageCodes = {
-                  en: 'eng',
-                  es: 'spa',
-                  de: 'ger',
-                  fr: 'fre',
-                  it: 'ita',
-                  pt: 'por',
-                  nl: 'dut',
-                  ru: 'rus',
-                  ja: 'jpn',
-                  zh: 'chi'
-                };
-                const openCalls = searchLanguages.map(async code => {
-                  const q = code === 'any' ? query : query + ' language:' + languageCodes[code];
-                  const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=30&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject';
-                  const r = await fetch(url);
-                  if (!r.ok) throw new Error('Open Library HTTP ' + r.status);
-                  const d = await r.json();
-                  return (d.docs || []).map(v => {
-                    const published = v.first_publish_year ? String(v.first_publish_year) : '';
-                    return {
-                      title: v.title || '',
-                      author: (v.author_name || []).join(', '),
-                      isbn: v.isbn?.find(x => x.length === 13) || v.isbn?.[0] || '',
-                      published,
-                      year: published,
-                      publisher: v.publisher?.[0] || '',
-                      pages: v.number_of_pages_median || '',
-                      language: normalizeLanguage(v.language?.[0] || (code === 'any' ? '' : code)),
-                      cover: v.cover_i ? `https://covers.openlibrary.org/b/id/${v.cover_i}-M.jpg` : '',
-                      ...classifyCatalogMetadata(v.subject || v.subjects || v.subject_facet || []),
-                      source: 'Open Library'
-                    };
-                  }).filter(x => x.title);
-                });
-                const openSettled = await Promise.allSettled(openCalls);
-                openSettled.forEach(x => {
-                  if (x.status === 'fulfilled') openResults.push(...x.value);
-                  else {
-                    openFailed = true;
-                    console.warn('Open Library:', x.reason);
-                  }
-                });
-                const allowed = languages.includes('any') ? null : new Set(languages.map(code => normalizeLanguage(code)));
-                const seen = new Map();
-                searchResultsData = [];
-                for (const item of [...googleResults, ...openResults]) {
-                  if (allowed && (!item.language || !allowed.has(item.language))) continue;
-                  const k = (item.isbn || `${item.title}|${item.author}`).toLowerCase();
-                  if (seen.has(k)) {
-                    const prior = searchResultsData[seen.get(k)];
-                    if (!prior.genre && item.genre) prior.genre = item.genre;
-                    if (!prior.language && item.language) prior.language = item.language;
-                    if (!prior.cover && item.cover) prior.cover = item.cover;
-                    for (const key of ['series', 'universe', 'format', 'audience'])
-                      if (!prior[key] && item[key]) prior[key] = item[key];
-                    prior.topics = [...new Set([...(prior.topics || []), ...(item.topics || [])])];
-                    continue;
-                  }
-                  seen.set(k, searchResultsData.length);
-                  searchResultsData.push(item);
+    ? shown.map(b => ` < article class = "result" > $ {
+                  b.cover ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" onerror="this.style.display='none'">` : '<div class="result-cover">▤</div>'
+                } < div class = "result-info" > < div class = "result-title"
+                title = "${esc(b.title)}" > $ {
+                  esc(b.title)
+                } < /div><div class="result-meta" title="${esc(b.author)}">${esc(b.author || t('unknownAuthor'))}</div > < div class = "result-meta"
+                title = "${esc(b.language || t('languageUnavailable'))}" > $ {
+                  esc(b.language || t('languageUnavailable'))
+                }·
+                $ {
+                  esc(b.year || t('yearUnknown'))
+                } < /div>
+                $ {
+                  b._meta.series ? `<div class="result-series"><span class="series-badge">${esc(t('seriesBadge', b._meta.series))}</span></div>` : ''
                 }
-                updateSearchGenreOptions();
-                $('searchSourceStatus').textContent = googleResults.length && openResults.length ? t('sourceBoth', searchResultsData.length) : googleResults.length ? t('sourceGoogle', searchResultsData.length) : openResults.length ? t('sourceOpen', searchResultsData.length) : t('sourceNone');
-                renderSearchResults();
-                if (!searchResultsData.length && googleFailed && openFailed) toast(t('toastSearchNoCatalogs'));
-              } catch (e) {
-                console.error(e);
-                $('searchResults').innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(t('toastSearchError'))}</div>`;
-              }
-            }
-            async function completeMissingGenres() {
-              const btn = $('completeGenresBtn');
-              btn.disabled = true;
-              const originalText = btn.textContent;
-              let updated = 0;
-              const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-              try {
-                for (let i = 0; i < books.length; i++) {
-                  const b = books[i];
-                  btn.textContent = `${i+1}/${books.length}…`;
-                  const query = b.isbn ? 'isbn:' + b.isbn : `intitle:${b.title}${b.author?' inauthor:'+b.author:''}`;
-                  try {
-                    const [gr, or] = await Promise.allSettled([
-                      fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=5').then(r => r.ok ? r.json() : Promise.reject(r.status)),
-                      fetch('https://openlibrary.org/search.json?title=' + encodeURIComponent(b.title) + '&limit=5&fields=title,author_name,subject,isbn').then(r => r.ok ? r.json() : Promise.reject(r.status))
-                    ]);
-                    const candidates = [];
-                    const matches = (title, authors, isbnList) => {
-                      if (b.isbn) {
-                        const wanted = String(b.isbn).replace(/[-\s]/g, '');
-                        return (isbnList || []).some(x => String(x).replace(/[-\s]/g, '') === wanted);
-                      }
-                      if (normalize(title) !== normalize(b.title)) return false;
-                      if (b.author) {
-                        const authorList = Array.isArray(authors) ? authors : [];
-                        return authorList.some(a => normalize(a).includes(normalize(b.author)) || normalize(b.author).includes(normalize(a)));
-                      }
-                      return true;
-                    };
-                    if (gr.status === 'fulfilled')
-                      for (const item of gr.value.items || []) {
-                        const info = item.volumeInfo || {};
-                        const ids = (info.industryIdentifiers || []).map(x => x.identifier);
-                        if (matches(info.title, info.authors, ids)) candidates.push(...(info.categories || []));
-                      }
-                    if (or.status === 'fulfilled')
-                      for (const item of or.value.docs || []) {
-                        if (matches(item.title, item.author_name, item.isbn)) candidates.push(...(item.subject || []));
-                      }
-                    const existing = String(b.genre || '').split(/[,;|]/).map(x => x.trim()).filter(Boolean);
-                    const combined = cleanGenres([...existing, ...candidates]);
-                    if (combined && combined !== String(b.genre || '')) {
-                      b.genre = combined;
-                      updated++;
+                $ {
+                  splitGenres(b._meta.genre).length ? `<div class="result-genres">${splitGenres(b._meta.genre).map(g => `<span class="genre-badge">${esc(g)}</span>`).join('')}</div>` : `<div class="result-meta">${esc(t('genreUnavailable'))}</div>`
+                }
+                $ {
+                  b._meta.universe ? `<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', b._meta.universe))}</span></div>` : ''
+                }
+                $ {
+                  b._meta.format ? `<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', b._meta.format))}</span></div>` : ''
+                }
+                $ {
+                  b._meta.audience ? `<div class="meta-badges"><span class="topic-badge">${esc(t('audienceBadge', b._meta.audience))}</span></div>` : ''
+                }
+                $ {
+                  b._meta.topics.length ? `<div class="meta-badges">${b._meta.topics.slice(0, 4).map(topic => `<span class="topic-badge">${esc(topic)}</span>`).join('')}</div>` : ''
+                } < /div><button class="btn primary" data-result="${b._index}">${esc(t('addBtnShort'))}</button > < /article>
+                `).join('')
+    : ` < div class = "empty"
+                style = "grid-column:1/-1" > $ {
+                  esc(t('noFilterResults'))
+                } < /div>`;
+                container.querySelectorAll('[data-result]').forEach(btn => {
+                  btn.onclick = async () => {
+                    const b = searchResultsData[Number(btn.dataset.result)];
+                    const existing = books.find(x => b.isbn && x.isbn === b.isbn);
+                    if (existing) {
+                      toast(t('toastIsbnExists'));
+                      btn.textContent = t('toastAlreadyAdded');
+                      btn.disabled = true;
+                      return;
                     }
-                  } catch (e) {
-                    console.warn('Could not check genre for', b.title, e);
-                  }
-                }
-                if (updated) {
-                  await saveData();
-                  render();
-                  toast(t('toastGenresUpdated', updated));
-                } else toast(t('toastGenresNone'));
-              } catch (e) {
-                toast(t('toastGenresError', e.message));
-              } finally {
-                btn.disabled = false;
-                btn.textContent = originalText;
-              }
-            }
-
-            function boot() {
-              // 1) Bind critical controls first
-              const connectBtn = $('connectBtn');
-              if (connectBtn) connectBtn.onclick = initGoogle;
-              const languageBtn = $('languageBtn');
-              if (languageBtn) languageBtn.addEventListener('change', () => {
-                uiLanguage = languageBtn.value;
-                localStorage.setItem('miBibliotecaLanguage', uiLanguage);
-                applyUiLanguage();
-              });
-              const themeBtn = $('themeBtn');
-              if (themeBtn) themeBtn.addEventListener('click', () => {
-                uiTheme = uiTheme === 'dark' ? 'light' : 'dark';
-                localStorage.setItem('miBibliotecaTheme', uiTheme);
-                applyUiTheme();
-              });
-              // 2) Bind remaining UI
-              document.querySelectorAll('[data-page]').forEach(x => x.addEventListener('click', () => page(x.dataset.page)));
-              $('addBtn') && ($('addBtn').onclick = () => bookForm());
-              $('closeModal') && ($('closeModal').onclick = closeModal);
-              $('modalWrap') && $('modalWrap').addEventListener('click', e => {
-                if (e.target === $('modalWrap')) closeModal();
-              });
-              $('searchBooksBtn') && ($('searchBooksBtn').onclick = searchBooks);
-              $('bookQuery') && $('bookQuery').addEventListener('keydown', e => {
-                if (e.key === 'Enter') searchBooks();
-              });
-              document.querySelectorAll('#searchLanguageOptions input').forEach(x => {
-                x.addEventListener('change', () => {
-                  const anyLanguage = $('anyLanguage');
-                  if (x === anyLanguage && x.checked) document.querySelectorAll('#searchLanguageOptions input:not(#anyLanguage)').forEach(y => y.checked = false);
-                  else if (x !== anyLanguage && x.checked) anyLanguage.checked = false;
-                  updateLanguageSelectionLabel();
+                    const added = {
+                      ...b,
+                      seriesOrder: b.seriesOrder || '',
+                      id: uid(),
+                      status: 'Pendiente',
+                      notes: '',
+                      quotes: [],
+                      addedAt: new Date().toISOString()
+                    };
+                    books.unshift(added);
+                    render();
+                    btn.textContent = t('toastSaving');
+                    btn.disabled = true;
+                    try {
+                      await saveData();
+                      btn.textContent = t('toastAdded');
+                      toast(t('toastBookAdded'));
+                    } catch (e) {
+                      btn.textContent = t('toastRetry');
+                      btn.disabled = false;
+                      toast(e.message);
+                    }
+                  };
                 });
-              });
-              ['searchGenreFilter', 'searchSeriesFilter', 'searchUniverseFilter', 'searchFormatFilter'].forEach(id => $(id) && ($(id).onchange = renderSearchResults));
-              $('gridViewBtn') && ($('gridViewBtn').onclick = () => {
-                searchViewMode = 'grid';
-                renderSearchResults();
-              });
-              $('listViewBtn') && ($('listViewBtn').onclick = () => {
-                searchViewMode = 'list';
-                renderSearchResults();
-              });
-              $('notesSearch') && ($('notesSearch').oninput = renderNotes);
-              $('libraryFilter') && ($('libraryFilter').oninput = render);
-              $('statusFilter') && ($('statusFilter').onchange = render);
-              $('libraryLanguageFilter') && ($('libraryLanguageFilter').onchange = render);
-              $('libraryGenreFilter') && ($('libraryGenreFilter').onchange = render);
-              $('libraryGridBtn') && ($('libraryGridBtn').onclick = () => {
-                libraryViewMode = 'grid';
-                render();
-              });
-              $('libraryListBtn') && ($('libraryListBtn').onclick = () => {
-                libraryViewMode = 'list';
-                render();
-              });
-              $('completeGenresBtn') && ($('completeGenresBtn').onclick = completeMissingGenres);
-              $('bookGrid') && $('bookGrid').addEventListener('click', e => {
-                const card = e.target.closest('[data-id]');
-                if (card) openBook(card.dataset.id);
-              });
-              $('notesList') && $('notesList').addEventListener('click', e => {
-                const btn = e.target.closest('[data-open]');
-                if (btn) openBook(btn.dataset.open);
-              });
-              $('syncBtn') && ($('syncBtn').onclick = async () => {
+              }
+
+              function selectedSearchLanguages() {
+                const anyLanguage = $('anyLanguage');
+                if (anyLanguage?.checked) return ['any'];
+                return [...document.querySelectorAll('#searchLanguageOptions input:checked')].filter(x => x.value !== 'any').map(x => x.value);
+              }
+
+              function updateLanguageSelectionLabel() {
+                const selected = [...document.querySelectorAll('#searchLanguageOptions input:checked')];
+                const anyLanguage = selected.some(x => x.value === 'any');
+                const labels = selected.filter(x => x.value !== 'any').map(x => x.parentElement.textContent.trim());
+                const el = $('languageSelectionLabel');
+                if (el) el.textContent = anyLanguage ? t('anyLanguageLabel') : labels.length ? labels.join(', ') : t('selectedNone');
+              }
+
+              function updateSearchGenreOptions() {
+                const configs = [
+                  ['searchGenreFilter', t('allGenres'), b => splitGenres(extractLegacyMetadata(b).genre)],
+                  ['searchSeriesFilter', t('allSeries'), b => [extractLegacyMetadata(b).series]],
+                  ['searchUniverseFilter', t('allUniverses'), b => [extractLegacyMetadata(b).universe]],
+                  ['searchFormatFilter', t('allFormats'), b => [extractLegacyMetadata(b).format]]
+                ];
+                for (const [id, placeholder, get] of configs) {
+                  const select = $(id);
+                  if (!select) continue;
+                  const old = select.value;
+                  const values = [...new Set(searchResultsData.flatMap(get).filter(Boolean))].sort();
+                  select.innerHTML = `<option value="">${esc(placeholder)}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+                  select.value = values.includes(old) ? old : '';
+                }
+              }
+              async function searchBooks() {
+                const query = $('bookQuery').value.trim();
+                if (!query) return toast(t('toastSearchEmpty'));
+                const languages = selectedSearchLanguages();
+                if (!languages.length) return toast(t('toastSearchNoLang'));
+                $('searchResults').innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(t('searching'))}</div>`;
+                $('searchSourceStatus').textContent = t('sourceConsulting');
                 try {
-                  setSync(t('syncing'));
-                  await loadData();
-                  render();
-                  setSync(t('synced'), true);
-                  toast(t('toastSynced'));
+                  let googleResults = [],
+                    openResults = [],
+                    googleFailed = false,
+                    openFailed = false;
+                  const searchLanguages = languages;
+                  const googleCalls = searchLanguages.map(async code => {
+                    const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=30&printType=books' + (code === 'any' ? '' : '&langRestrict=' + encodeURIComponent(code));
+                    const r = await fetch(url);
+                    if (!r.ok) throw new Error('Google Books HTTP ' + r.status);
+                    const d = await r.json();
+                    return (d.items || []).map(v => {
+                      const x = v.volumeInfo || {},
+                        published = x.publishedDate || '';
+                      return {
+                        title: x.title || '',
+                        author: (x.authors || []).join(', '),
+                        seriesOrder: x.seriesInfo?.volumeSeries?.[0]?.orderNumber ?? x.seriesInfo?.bookDisplayNumber ?? '',
+                        isbn: (x.industryIdentifiers || []).find(i => i.type === 'ISBN_13')?.identifier || (x.industryIdentifiers || [])[0]?.identifier || '',
+                        published,
+                        year: (published.match(/\d{4}/) || [])[0] || '',
+                        publisher: x.publisher || '',
+                        pages: x.pageCount || '',
+                        language: normalizeLanguage(x.language || (code === 'any' ? '' : code)),
+                        cover: x.imageLinks?.thumbnail?.replace('http:', 'https:').replace('&edge=curl', '') || '',
+                        ...classifyCatalogMetadata(x.categories || x.subjects || x.subject || []),
+                        source: 'Google Books'
+                      };
+                    }).filter(x => x.title);
+                  });
+                  const googleSettled = await Promise.allSettled(googleCalls);
+                  googleSettled.forEach(x => {
+                    if (x.status === 'fulfilled') googleResults.push(...x.value);
+                    else {
+                      googleFailed = true;
+                      console.warn('Google Books:', x.reason);
+                    }
+                  });
+                  const languageCodes = {
+                    en: 'eng',
+                    es: 'spa',
+                    de: 'ger',
+                    fr: 'fre',
+                    it: 'ita',
+                    pt: 'por',
+                    nl: 'dut',
+                    ru: 'rus',
+                    ja: 'jpn',
+                    zh: 'chi'
+                  };
+                  const openCalls = searchLanguages.map(async code => {
+                    const q = code === 'any' ? query : query + ' language:' + languageCodes[code];
+                    const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=30&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject';
+                    const r = await fetch(url);
+                    if (!r.ok) throw new Error('Open Library HTTP ' + r.status);
+                    const d = await r.json();
+                    return (d.docs || []).map(v => {
+                      const published = v.first_publish_year ? String(v.first_publish_year) : '';
+                      return {
+                        title: v.title || '',
+                        author: (v.author_name || []).join(', '),
+                        isbn: v.isbn?.find(x => x.length === 13) || v.isbn?.[0] || '',
+                        published,
+                        year: published,
+                        publisher: v.publisher?.[0] || '',
+                        pages: v.number_of_pages_median || '',
+                        language: normalizeLanguage(v.language?.[0] || (code === 'any' ? '' : code)),
+                        cover: v.cover_i ? `https://covers.openlibrary.org/b/id/${v.cover_i}-M.jpg` : '',
+                        ...classifyCatalogMetadata(v.subject || v.subjects || v.subject_facet || []),
+                        source: 'Open Library'
+                      };
+                    }).filter(x => x.title);
+                  });
+                  const openSettled = await Promise.allSettled(openCalls);
+                  openSettled.forEach(x => {
+                    if (x.status === 'fulfilled') openResults.push(...x.value);
+                    else {
+                      openFailed = true;
+                      console.warn('Open Library:', x.reason);
+                    }
+                  });
+                  const allowed = languages.includes('any') ? null : new Set(languages.map(code => normalizeLanguage(code)));
+                  const seen = new Map();
+                  searchResultsData = [];
+                  for (const item of [...googleResults, ...openResults]) {
+                    if (allowed && (!item.language || !allowed.has(item.language))) continue;
+                    const k = (item.isbn || `${item.title}|${item.author}`).toLowerCase();
+                    if (seen.has(k)) {
+                      const prior = searchResultsData[seen.get(k)];
+                      if (!prior.genre && item.genre) prior.genre = item.genre;
+                      if (!prior.language && item.language) prior.language = item.language;
+                      if (!prior.cover && item.cover) prior.cover = item.cover;
+                      for (const key of ['series', 'universe', 'format', 'audience'])
+                        if (!prior[key] && item[key]) prior[key] = item[key];
+                      prior.topics = [...new Set([...(prior.topics || []), ...(item.topics || [])])];
+                      continue;
+                    }
+                    seen.set(k, searchResultsData.length);
+                    searchResultsData.push(item);
+                  }
+                  updateSearchGenreOptions();
+                  $('searchSourceStatus').textContent = googleResults.length && openResults.length ? t('sourceBoth', searchResultsData.length) : googleResults.length ? t('sourceGoogle', searchResultsData.length) : openResults.length ? t('sourceOpen', searchResultsData.length) : t('sourceNone');
+                  renderSearchResults();
+                  if (!searchResultsData.length && googleFailed && openFailed) toast(t('toastSearchNoCatalogs'));
                 } catch (e) {
                   console.error(e);
-                  setSync(t('toastDriveError'));
-                  toast(e.message);
+                  $('searchResults').innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(t('toastSearchError'))}</div>`;
                 }
-              });
-              $('logoutBtn') && ($('logoutBtn').onclick = () => {
-                if (accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(accessToken);
-                accessToken = null;
-                folderId = null;
-                dataFileId = null;
-                books = [];
-                $('accountLabel').textContent = t('googleAccount');
-                $('appView').classList.add('hidden');
-                $('loginView').classList.remove('hidden');
-                toast(t('toastLoggedOut'));
-              });
-              // 3) Apply initial theme/language
-              applyUiTheme();
-              applyUiLanguage();
-              updateLanguageSelectionLabel();
-              // 4) Silent session check
-              setAuthBusy(true, t('checkingSession'));
-              waitForGoogle(6000, 200).then(ok => {
-                const id = GOOGLE_CLIENT_ID.trim();
-                if (ok && id && !id.startsWith('PEGA_AQUI')) requestGoogleToken('', t('checkingSession'), true);
-                else setAuthBusy(false);
-              });
-            }
-            if (document.readyState === 'loading') {
-              document.addEventListener('DOMContentLoaded', boot);
-            } else {
-              boot();
-            }
-          })();
+              }
+              async function completeMissingGenres() {
+                const btn = $('completeGenresBtn');
+                btn.disabled = true;
+                const originalText = btn.textContent;
+                let updated = 0;
+                const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                try {
+                  for (let i = 0; i < books.length; i++) {
+                    const b = books[i];
+                    btn.textContent = `${i+1}/${books.length}…`;
+                    const query = b.isbn ? 'isbn:' + b.isbn : `intitle:${b.title}${b.author?' inauthor:'+b.author:''}`;
+                    try {
+                      const [gr, or] = await Promise.allSettled([
+                        fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=5').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+                        fetch('https://openlibrary.org/search.json?title=' + encodeURIComponent(b.title) + '&limit=5&fields=title,author_name,subject,isbn').then(r => r.ok ? r.json() : Promise.reject(r.status))
+                      ]);
+                      const candidates = [];
+                      const matches = (title, authors, isbnList) => {
+                        if (b.isbn) {
+                          const wanted = String(b.isbn).replace(/[-\s]/g, '');
+                          return (isbnList || []).some(x => String(x).replace(/[-\s]/g, '') === wanted);
+                        }
+                        if (normalize(title) !== normalize(b.title)) return false;
+                        if (b.author) {
+                          const authorList = Array.isArray(authors) ? authors : [];
+                          return authorList.some(a => normalize(a).includes(normalize(b.author)) || normalize(b.author).includes(normalize(a)));
+                        }
+                        return true;
+                      };
+                      if (gr.status === 'fulfilled')
+                        for (const item of gr.value.items || []) {
+                          const info = item.volumeInfo || {};
+                          const ids = (info.industryIdentifiers || []).map(x => x.identifier);
+                          if (matches(info.title, info.authors, ids)) candidates.push(...(info.categories || []));
+                        }
+                      if (or.status === 'fulfilled')
+                        for (const item of or.value.docs || []) {
+                          if (matches(item.title, item.author_name, item.isbn)) candidates.push(...(item.subject || []));
+                        }
+                      const existing = String(b.genre || '').split(/[,;|]/).map(x => x.trim()).filter(Boolean);
+                      const combined = cleanGenres([...existing, ...candidates]);
+                      if (combined && combined !== String(b.genre || '')) {
+                        b.genre = combined;
+                        updated++;
+                      }
+                    } catch (e) {
+                      console.warn('Could not check genre for', b.title, e);
+                    }
+                  }
+                  if (updated) {
+                    await saveData();
+                    render();
+                    toast(t('toastGenresUpdated', updated));
+                  } else toast(t('toastGenresNone'));
+                } catch (e) {
+                  toast(t('toastGenresError', e.message));
+                } finally {
+                  btn.disabled = false;
+                  btn.textContent = originalText;
+                }
+              }
+
+              function boot() {
+                // 1) Bind critical controls first
+                const connectBtn = $('connectBtn');
+                if (connectBtn) connectBtn.onclick = initGoogle;
+                const languageBtn = $('languageBtn');
+                if (languageBtn) languageBtn.addEventListener('change', () => {
+                  uiLanguage = languageBtn.value;
+                  localStorage.setItem('miBibliotecaLanguage', uiLanguage);
+                  applyUiLanguage();
+                });
+                const themeBtn = $('themeBtn');
+                if (themeBtn) themeBtn.addEventListener('click', () => {
+                  uiTheme = uiTheme === 'dark' ? 'light' : 'dark';
+                  localStorage.setItem('miBibliotecaTheme', uiTheme);
+                  applyUiTheme();
+                });
+                // 2) Bind remaining UI
+                document.querySelectorAll('[data-page]').forEach(x => x.addEventListener('click', () => page(x.dataset.page)));
+                $('addBtn') && ($('addBtn').onclick = () => bookForm());
+                $('closeModal') && ($('closeModal').onclick = closeModal);
+                $('modalWrap') && $('modalWrap').addEventListener('click', e => {
+                  if (e.target === $('modalWrap')) closeModal();
+                });
+                $('searchBooksBtn') && ($('searchBooksBtn').onclick = searchBooks);
+                $('bookQuery') && $('bookQuery').addEventListener('keydown', e => {
+                  if (e.key === 'Enter') searchBooks();
+                });
+                document.querySelectorAll('#searchLanguageOptions input').forEach(x => {
+                  x.addEventListener('change', () => {
+                    const anyLanguage = $('anyLanguage');
+                    if (x === anyLanguage && x.checked) document.querySelectorAll('#searchLanguageOptions input:not(#anyLanguage)').forEach(y => y.checked = false);
+                    else if (x !== anyLanguage && x.checked) anyLanguage.checked = false;
+                    updateLanguageSelectionLabel();
+                  });
+                });
+                ['searchGenreFilter', 'searchSeriesFilter', 'searchUniverseFilter', 'searchFormatFilter'].forEach(id => $(id) && ($(id).onchange = renderSearchResults));
+                $('gridViewBtn') && ($('gridViewBtn').onclick = () => {
+                  searchViewMode = 'grid';
+                  renderSearchResults();
+                });
+                $('listViewBtn') && ($('listViewBtn').onclick = () => {
+                  searchViewMode = 'list';
+                  renderSearchResults();
+                });
+                $('notesSearch') && ($('notesSearch').oninput = renderNotes);
+                $('libraryFilter') && ($('libraryFilter').oninput = render);
+                $('statusFilter') && ($('statusFilter').onchange = render);
+                $('libraryLanguageFilter') && ($('libraryLanguageFilter').onchange = render);
+                $('libraryGenreFilter') && ($('libraryGenreFilter').onchange = render);
+                $('libraryGridBtn') && ($('libraryGridBtn').onclick = () => {
+                  libraryViewMode = 'grid';
+                  render();
+                });
+                $('libraryListBtn') && ($('libraryListBtn').onclick = () => {
+                  libraryViewMode = 'list';
+                  render();
+                });
+                $('completeGenresBtn') && ($('completeGenresBtn').onclick = completeMissingGenres);
+                $('bookGrid') && $('bookGrid').addEventListener('click', e => {
+                  const card = e.target.closest('[data-id]');
+                  if (card) openBook(card.dataset.id);
+                });
+                $('notesList') && $('notesList').addEventListener('click', e => {
+                  const btn = e.target.closest('[data-open]');
+                  if (btn) openBook(btn.dataset.open);
+                });
+                $('syncBtn') && ($('syncBtn').onclick = async () => {
+                  try {
+                    setSync(t('syncing'));
+                    await loadData();
+                    render();
+                    setSync(t('synced'), true);
+                    toast(t('toastSynced'));
+                  } catch (e) {
+                    console.error(e);
+                    setSync(t('toastDriveError'));
+                    toast(e.message);
+                  }
+                });
+                $('logoutBtn') && ($('logoutBtn').onclick = () => {
+                  if (accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(accessToken);
+                  accessToken = null;
+                  folderId = null;
+                  dataFileId = null;
+                  books = [];
+                  $('accountLabel').textContent = t('googleAccount');
+                  $('appView').classList.add('hidden');
+                  $('loginView').classList.remove('hidden');
+                  toast(t('toastLoggedOut'));
+                });
+                // 3) Apply initial theme/language
+                applyUiTheme();
+                applyUiLanguage();
+                updateLanguageSelectionLabel();
+                // 4) Silent session check
+                setAuthBusy(true, t('checkingSession'));
+                waitForGoogle(6000, 200).then(ok => {
+                  const id = GOOGLE_CLIENT_ID.trim();
+                  if (ok && id && !id.startsWith('PEGA_AQUI')) requestGoogleToken('', t('checkingSession'), true);
+                  else setAuthBusy(false);
+                });
+              }
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', boot);
+              } else {
+                boot();
+              }
+            })();
     </script>
   </body>
 </html>
