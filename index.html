@@ -81,7 +81,40 @@
 
 :root[data-theme="dark"] .mobile-nav button.active {
   color: #a5d0b4;
-}</style>
+}
+/* CONTRASTE DE BOTONES Y CAMPOS EN TEMA OSCURO */
+:root[data-theme="dark"] .btn:not(.primary),
+:root[data-theme="dark"] .search input,
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field textarea,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .filter-row select,
+:root[data-theme="dark"] .language-picker,
+:root[data-theme="dark"] .genre-picker,
+:root[data-theme="dark"] .genre-search,
+:root[data-theme="dark"] .genre-custom input {
+  background: #29312d;
+  color: #edf1ee;
+  border-color: #46534b;
+}
+
+:root[data-theme="dark"] .btn.primary {
+  background: #648f76;
+  border-color: #648f76;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #a5afa9;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .language-options label,
+:root[data-theme="dark"] .genre-picker-options label {
+  color: #d5ded8;
+}
+</style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
