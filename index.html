@@ -19,26 +19,17 @@
         --danger: #e18b83;
         --shadow: 0 8px 30px #00000040;
       }
-
       * { box-sizing: border-box }
-
       body {
         margin: 0;
         background: var(--bg);
         color: var(--ink);
         font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
       }
-
       button, input, textarea, select { font: inherit }
       button { cursor: pointer }
       a { color: inherit }
-
-      .app {
-        min-height: 100vh;
-        display: grid;
-        grid-template-columns: 245px minmax(0, 1fr)
-      }
-
+      .app { min-height: 100vh; display: grid; grid-template-columns: 245px minmax(0, 1fr) }
       aside {
         border-right: 1px solid var(--line);
         background: #fbfbfa;
@@ -47,463 +38,182 @@
         flex-direction: column;
         gap: 26px
       }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 0 10px;
-        font-weight: 750;
-        font-size: 17px
-      }
-
+      .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-weight: 750; font-size: 17px }
       .brandmark {
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
-        background: var(--accent);
-        color: white;
-        display: grid;
-        place-items: center
+        width: 30px; height: 30px; border-radius: 9px;
+        background: var(--accent); color: white;
+        display: grid; place-items: center
       }
-
       .nav { display: grid; gap: 5px }
-
       .nav button {
-        border: 0;
-        background: transparent;
-        text-align: left;
-        padding: 10px 12px;
-        border-radius: 9px;
-        color: #555
+        border: 0; background: transparent; text-align: left;
+        padding: 10px 12px; border-radius: 9px; color: #555
       }
-
-      .nav button.active,
-      .nav button:hover {
-        background: #eeefeb;
-        color: var(--ink)
-      }
-
-      .side-note {
-        margin-top: auto;
-        color: var(--muted);
-        font-size: 12px;
-        padding: 10px
-      }
-
+      .nav button.active, .nav button:hover { background: #eeefeb; color: var(--ink) }
+      .side-note { margin-top: auto; color: var(--muted); font-size: 12px; padding: 10px }
       .main {
         min-width: 0;
         padding: 38px clamp(18px, 4vw, 58px) 90px;
-        max-width: 1450px;
-        width: 100%;
-        margin: auto
+        max-width: 1450px; width: 100%; margin: auto
       }
-
-      .top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 32px
-      }
-
-      .eyebrow {
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: .1em;
-        color: var(--muted);
-        font-weight: 650
-      }
-
-      .h1 {
-        font-size: clamp(27px, 4vw, 36px);
-        line-height: 1.15;
-        letter-spacing: -.04em;
-        margin: 4px 0 8px
-      }
-
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 32px }
+      .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 650 }
+      .h1 { font-size: clamp(27px, 4vw, 36px); line-height: 1.15; letter-spacing: -.04em; margin: 4px 0 8px }
       .sub { color: var(--muted); margin: 0 }
-
-      .actions {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap
-      }
-
+      .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
       .btn {
-        border: 1px solid var(--line);
-        background: white;
-        border-radius: 9px;
-        padding: 9px 13px;
-        color: var(--ink);
-        font-weight: 600
+        border: 1px solid var(--line); background: white; border-radius: 9px;
+        padding: 9px 13px; color: var(--ink); font-weight: 600
       }
-
-      .btn.primary {
-        background: var(--accent);
-        color: white;
-        border-color: var(--accent)
-      }
-
+      .btn.primary { background: var(--accent); color: white; border-color: var(--accent) }
       .btn:disabled { opacity: .5; cursor: not-allowed }
-
-      .status {
-        font-size: 12px;
-        color: var(--muted);
-        display: flex;
-        align-items: center;
-        gap: 6px
-      }
-
-      .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #c5a14a
-      }
-
+      .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: #c5a14a }
       .dot.ok { background: #4b916d }
-
-      .toolbar {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        margin: 22px 0;
-        flex-wrap: wrap
-      }
-
+      .toolbar { display: flex; gap: 10px; align-items: center; margin: 22px 0; flex-wrap: wrap }
       .search { position: relative; flex: 1; min-width: 190px }
-
-      .search input,
-      .field input,
-      .field textarea,
-      .field select {
-        width: 100%;
-        border: 1px solid var(--line);
-        background: white;
-        border-radius: 9px;
-        padding: 11px 12px;
-        outline: none;
-        color: var(--ink)
+      .search input, .field input, .field textarea, .field select {
+        width: 100%; border: 1px solid var(--line); background: white;
+        border-radius: 9px; padding: 11px 12px; outline: none; color: var(--ink)
       }
-
       input:focus, textarea:focus, select:focus {
         border-color: #8ba99a !important;
         box-shadow: 0 0 0 3px #315c4b12
       }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 22px
-      }
-
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 22px }
       .book { min-width: 0; cursor: pointer }
-
       .cover {
-        aspect-ratio: 2/3;
-        width: 100%;
-        border-radius: 8px;
-        background: #e9e8e3;
-        object-fit: cover;
-        box-shadow: var(--shadow);
-        display: block
+        aspect-ratio: 2/3; width: 100%; border-radius: 8px;
+        background: #e9e8e3; object-fit: cover; box-shadow: var(--shadow); display: block
       }
-
       .cover-empty {
-        aspect-ratio: 2/3;
-        border-radius: 8px;
-        background: #ecebe6;
-        display: grid;
-        place-items: center;
-        color: #aaa;
-        font-size: 30px
+        aspect-ratio: 2/3; border-radius: 8px; background: #ecebe6;
+        display: grid; place-items: center; color: #aaa; font-size: 30px
       }
-
       .book-title { font-weight: 650; margin: 10px 0 2px; line-height: 1.3 }
-
       .book-author { font-size: 13px; color: var(--muted) }
-
       .genre-tag {
-        display: inline-block;
-        font-size: 10px;
-        background: #f1eee7;
-        color: #66543b;
-        border-radius: 20px;
-        padding: 3px 7px;
-        margin: 6px 4px 0 0
+        display: inline-block; font-size: 10px; background: #f1eee7; color: #66543b;
+        border-radius: 20px; padding: 3px 7px; margin: 6px 4px 0 0
       }
-
       .tag {
-        display: inline-block;
-        font-size: 11px;
-        background: var(--soft);
-        color: var(--accent);
-        border-radius: 20px;
-        padding: 3px 8px;
-        margin-top: 7px
+        display: inline-block; font-size: 11px; background: var(--soft); color: var(--accent);
+        border-radius: 20px; padding: 3px 8px; margin-top: 7px
       }
-
       .empty {
-        padding: 55px 20px;
-        text-align: center;
-        border: 1px dashed #d9d8d2;
-        border-radius: 14px;
-        color: var(--muted)
+        padding: 55px 20px; text-align: center;
+        border: 1px dashed #d9d8d2; border-radius: 14px; color: var(--muted)
       }
-
       .empty strong { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px }
-
       .panel {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 20px;
-        box-shadow: var(--shadow)
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 14px; padding: 20px; box-shadow: var(--shadow)
       }
-
       .hidden { display: none !important }
-
-      .results {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
-        gap: 13px;
-        margin-top: 22px
-      }
-
+      .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 13px; margin-top: 22px }
       .result {
-        min-width: 0;
-        border: 1px solid var(--line);
-        border-radius: 11px;
-        padding: 10px;
-        background: #fff;
-        display: grid;
-        grid-template-columns: 62px minmax(0, 1fr);
-        gap: 3px 11px;
-        align-items: start
+        min-width: 0; border: 1px solid var(--line); border-radius: 11px;
+        padding: 10px; background: #fff;
+        display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 3px 11px; align-items: start
       }
-
-      .result img,
-      .result .result-cover {
-        width: 62px;
-        height: 92px;
-        aspect-ratio: auto;
-        object-fit: cover;
-        border-radius: 6px;
-        background: #eee;
-        grid-row: 1/6
+      .result img, .result .result-cover {
+        width: 62px; height: 92px; aspect-ratio: auto; object-fit: cover;
+        border-radius: 6px; background: #eee; grid-row: 1/6
       }
-
       .result-info { min-width: 0; display: grid; gap: 3px }
-
       .result-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-
       .result-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-
       .result-genre { font-size: 11px; color: #66543b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-
       .result .btn { grid-column: 2; margin-top: 5px; padding: 6px 9px; font-size: 12px }
-
       .results.list-mode { display: flex; flex-direction: column; gap: 8px }
-
       .results.list-mode .result {
-        grid-template-columns: 48px minmax(0, 1fr) auto;
-        align-items: center;
-        padding: 8px 10px;
-        gap: 0 12px
+        grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center;
+        padding: 8px 10px; gap: 0 12px
       }
-
-      .results.list-mode .result img,
-      .results.list-mode .result .result-cover {
-        width: 48px;
-        height: 68px;
-        grid-row: 1/2;
-        grid-column: 1
+      .results.list-mode .result img, .results.list-mode .result .result-cover {
+        width: 48px; height: 68px; grid-row: 1/2; grid-column: 1
       }
-
       .results.list-mode .result-info { grid-column: 2; grid-row: 1 }
       .results.list-mode .result .btn { grid-column: 3; grid-row: 1; margin: 0 }
-
       .bookshelf.list-mode { display: flex; flex-direction: column; gap: 9px }
-
       .bookshelf.list-mode .book {
-        display: grid;
-        grid-template-columns: 58px minmax(0, 1fr);
-        gap: 0 13px;
-        align-items: center;
-        padding: 9px 12px;
-        border: 1px solid var(--line);
-        border-radius: 11px;
-        background: #fff
+        display: grid; grid-template-columns: 58px minmax(0, 1fr);
+        gap: 0 13px; align-items: center; padding: 9px 12px;
+        border: 1px solid var(--line); border-radius: 11px; background: #fff
       }
-
       .bookshelf.list-mode .book .cover,
       .bookshelf.list-mode .book .cover-empty {
-        width: 58px;
-        height: 82px;
-        aspect-ratio: auto;
-        grid-column: 1;
-        grid-row: 1/6
+        width: 58px; height: 82px; aspect-ratio: auto; grid-column: 1; grid-row: 1/6
       }
-
       .bookshelf.list-mode .book .book-title,
       .bookshelf.list-mode .book .book-author,
       .bookshelf.list-mode .book .book-language,
       .bookshelf.list-mode .book .tag,
       .bookshelf.list-mode .book .book-genres {
-        grid-column: 2;
-        min-width: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis
+        grid-column: 2; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis
       }
-
       .bookshelf.list-mode .book .book-title { margin: 0 }
       .bookshelf.list-mode .book .tag { justify-self: start }
       .bookshelf.list-mode .book-genres { font-size: 11px; color: #66543b }
-
-      .library-toolbar {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        flex-wrap: wrap;
-        width: 100%
-      }
-
+      .library-toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; width: 100% }
       .view-toggle { display: flex; gap: 5px }
-
       .view-toggle .btn { font-size: 12px; padding: 7px 9px }
-
-      .view-toggle .btn.active {
-        background: var(--soft);
-        border-color: #b9cbbf;
-        color: var(--accent)
-      }
-
+      .view-toggle .btn.active { background: var(--soft); border-color: #b9cbbf; color: var(--accent) }
       .spacer { flex: 1 }
-
-      .result .result-cover {
-        display: grid;
-        place-items: center;
-        color: #aaa;
-        font-size: 22px
-      }
-
+      .result .result-cover { display: grid; place-items: center; color: #aaa; font-size: 22px }
       .modal-wrap {
-        position: fixed;
-        inset: 0;
-        background: #17191666;
-        display: grid;
-        place-items: center;
-        padding: 16px;
-        z-index: 10
+        position: fixed; inset: 0; background: #17191666;
+        display: grid; place-items: center; padding: 16px; z-index: 10
       }
-
       .modal {
-        background: var(--bg);
-        border-radius: 16px;
-        width: min(760px, 100%);
-        max-height: 92dvh;
-        overflow: auto;
-        padding: 22px;
-        box-shadow: 0 20px 70px #0003
+        background: var(--bg); border-radius: 16px;
+        width: min(760px, 100%); max-height: 92dvh; overflow: auto;
+        padding: 22px; box-shadow: 0 20px 70px #0003
       }
-
       .modal-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-        position: sticky;
-        top: -22px;
-        z-index: 5;
-        background: var(--bg);
-        padding: 10px 0
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 12px; margin-bottom: 16px; position: sticky; top: -22px; z-index: 5;
+        background: var(--bg); padding: 10px 0
       }
-
       .modal-head h2 { margin: 0; font-size: 22px }
-
       .x {
-        border: 0;
-        background: transparent;
-        font-size: 25px;
-        color: var(--muted);
-        flex: 0 0 auto;
-        position: relative;
-        z-index: 6
+        border: 0; background: transparent; font-size: 25px; color: var(--muted);
+        flex: 0 0 auto; position: relative; z-index: 6
       }
-
-      .detail-layout {
-        display: grid;
-        grid-template-columns: 150px 1fr;
-        gap: 22px
-      }
-
+      .detail-layout { display: grid; grid-template-columns: 150px 1fr; gap: 22px }
       .detail-cover { width: 100%; border-radius: 8px; box-shadow: var(--shadow) }
-
       .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
-
       .field { display: grid; gap: 5px }
-
       .field label { font-size: 12px; color: var(--muted); font-weight: 650 }
-
       .field.full { grid-column: 1/-1 }
-
       .field textarea { min-height: 90px; resize: vertical }
-
       .section-title { font-size: 15px; margin: 22px 0 10px }
-
       .quote {
-        padding: 12px 14px;
-        border-left: 3px solid #a9b9ae;
-        background: #f4f6f3;
-        border-radius: 0 8px 8px 0;
-        margin: 9px 0
+        padding: 12px 14px; border-left: 3px solid #a9b9ae;
+        background: #f4f6f3; border-radius: 0 8px 8px 0; margin: 9px 0
       }
-
       .quote small { color: var(--muted) }
-
       .quote-actions { display: flex; justify-content: flex-end }
-
-      .tabs {
-        display: flex;
-        gap: 6px;
-        border-bottom: 1px solid var(--line);
-        margin: 18px 0
-      }
-
+      .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 18px 0 }
       .tabs button {
-        border: 0;
-        background: transparent;
-        padding: 9px 12px;
-        color: var(--muted);
-        border-bottom: 2px solid transparent
+        border: 0; background: transparent; padding: 9px 12px;
+        color: var(--muted); border-bottom: 2px solid transparent
       }
-
       .tabs button.active { color: var(--accent); border-color: var(--accent); font-weight: 650 }
-
       .toast {
-        position: fixed;
-        bottom: 22px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #242824;
-        color: white;
-        padding: 10px 16px;
-        border-radius: 10px;
-        z-index: 20;
-        box-shadow: var(--shadow);
-        max-width: 90vw
+        position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+        background: #242824; color: white; padding: 10px 16px; border-radius: 10px;
+        z-index: 20; box-shadow: var(--shadow); max-width: 90vw
       }
-
-      .login { max-width: 520px; margin: 9vh auto; padding: 32px }
+      .login { max-width: 520px; margin: 9vh auto; padding: 32px; position: relative }
       .login h1 { font-size: 32px; letter-spacing: -.04em }
       .login p { color: var(--muted) }
-
+      .login-version {
+        position: fixed; right: 12px; bottom: 10px;
+        font-size: 11px; color: var(--muted); opacity: 0.75;
+        z-index: 30; pointer-events: none; user-select: none;
+      }
       .mobile-nav { display: none }
-
       @media(max-width:720px) {
         .app { display: block }
         aside { display: none }
@@ -517,32 +227,17 @@
         .results.list-mode .result { grid-template-columns: 42px minmax(0, 1fr) auto }
         .results.list-mode .result img,
         .results.list-mode .result .result-cover { width: 42px; height: 60px }
-
         .mobile-nav {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          position: fixed;
-          z-index: 5;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          background: #ffffffed;
-          backdrop-filter: blur(12px);
+          display: grid; grid-template-columns: repeat(3, 1fr);
+          position: fixed; z-index: 5; bottom: 0; left: 0; right: 0;
+          background: #ffffffed; backdrop-filter: blur(12px);
           border-top: 1px solid var(--line);
           padding: 8px 10px calc(8px + env(safe-area-inset-bottom))
         }
-
         .mobile-nav button {
-          border: 0;
-          background: transparent;
-          color: var(--muted);
-          padding: 7px 4px;
-          font-size: 11px;
-          display: grid;
-          justify-items: center;
-          gap: 3px
+          border: 0; background: transparent; color: var(--muted);
+          padding: 7px 4px; font-size: 11px; display: grid; justify-items: center; gap: 3px
         }
-
         .mobile-nav button.active { color: var(--accent); font-weight: 700 }
         .mobile-nav span { font-size: 19px }
         .detail-layout { grid-template-columns: 95px 1fr; gap: 14px }
@@ -554,107 +249,47 @@
         .toolbar { margin: 18px 0 }
         .status { max-width: 110px }
       }
-
-      .filter-row {
-        display: flex;
-        gap: 9px;
-        flex-wrap: wrap;
-        align-items: center;
-        margin-top: 12px
-      }
-
+      .filter-row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; margin-top: 12px }
       .filter-row select {
-        min-width: 145px;
-        max-width: 100%;
-        padding: 9px 11px;
-        border: 1px solid var(--line);
-        border-radius: 9px;
-        background: #fff;
-        color: var(--ink)
+        min-width: 145px; max-width: 100%; padding: 9px 11px;
+        border: 1px solid var(--line); border-radius: 9px;
+        background: #fff; color: var(--ink)
       }
-
       .language-picker {
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 8px 11px;
-        background: #fff
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 8px 11px; background: #fff
       }
-
       .language-picker summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink) }
-
       .language-options {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 13px;
-        padding-top: 10px;
-        max-width: 440px
+        display: flex; flex-wrap: wrap; gap: 8px 13px;
+        padding-top: 10px; max-width: 440px
       }
-
       .language-options label {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 12px;
-        color: #555;
-        white-space: nowrap
+        display: flex; align-items: center; gap: 5px;
+        font-size: 12px; color: #555; white-space: nowrap
       }
-
       .language-options input { accent-color: var(--accent) }
-
       .genre-badges {
-        display: flex;
-        gap: 5px;
-        flex-wrap: wrap;
-        align-items: center;
-        margin-top: 6px;
-        min-width: 0
+        display: flex; gap: 5px; flex-wrap: wrap; align-items: center;
+        margin-top: 6px; min-width: 0
       }
-
       .genre-badge {
-        display: inline-flex;
-        align-items: center;
-        max-width: 100%;
-        font-size: 10px;
-        line-height: 1.35;
-        background: #f1eee7;
-        color: #66543b;
-        border: 1px solid #e8e0d2;
-        border-radius: 999px;
-        padding: 3px 8px;
-        white-space: normal;
-        overflow-wrap: anywhere
+        display: inline-flex; align-items: center; max-width: 100%;
+        font-size: 10px; line-height: 1.35; background: #f1eee7; color: #66543b;
+        border: 1px solid #e8e0d2; border-radius: 999px; padding: 3px 8px;
+        white-space: normal; overflow-wrap: anywhere
       }
-
       .book-series, .result-series {
-        font-size: 12px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0
+        font-size: 12px; color: var(--muted); white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis; min-width: 0
       }
-
       .book-series strong, .result-series strong { color: #555; font-weight: 650 }
-
-      .result-genres {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        min-width: 0;
-        margin-top: 2px
-      }
-
+      .result-genres { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin-top: 2px }
       .bookshelf.list-mode .book .book-series {
-        grid-column: 2;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis
+        grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis
       }
-
       .bookshelf.list-mode .book .genre-badges { grid-column: 2; margin-top: 2px }
-
       .book-language { font-size: 12px; color: #777; margin-top: 2px }
-
       @media(max-width:720px) {
         .filter-row { align-items: stretch }
         .filter-row select { flex: 1; min-width: calc(50% - 6px) }
@@ -668,228 +303,106 @@
         .results.list-mode .result .btn { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 5px }
         .results.list-mode .result-info { grid-column: 2; grid-row: 1 }
       }
-
       .genre-picker {
-        border: 1px solid var(--line);
-        border-radius: 9px;
-        background: #fff;
-        padding: 9px 11px
+        border: 1px solid var(--line); border-radius: 9px;
+        background: #fff; padding: 9px 11px
       }
-
       .genre-picker summary {
-        cursor: pointer;
-        color: var(--ink);
-        font-size: 13px;
-        font-weight: 600;
-        list-style-position: inside
+        cursor: pointer; color: var(--ink); font-size: 13px;
+        font-weight: 600; list-style-position: inside
       }
-
       .genre-picker-options {
-        display: grid;
-        grid-template-columns: 1fr;
-        justify-items: start;
-        align-items: start;
-        gap: 7px;
-        padding: 10px 2px 4px;
-        max-height: 210px;
-        overflow: auto;
-        text-align: left
+        display: grid; grid-template-columns: 1fr;
+        justify-items: start; align-items: start; gap: 7px;
+        padding: 10px 2px 4px; max-height: 210px; overflow: auto; text-align: left
       }
-
       .genre-picker-options label {
-        display: flex;
-        width: 100%;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 8px;
-        font-size: 13px;
-        color: #444;
-        text-align: left;
-        padding: 2px 0
+        display: flex; width: 100%; align-items: center; justify-content: flex-start;
+        gap: 8px; font-size: 13px; color: #444; text-align: left; padding: 2px 0
       }
-
       .genre-picker-options label input { flex: 0 0 auto; margin: 0 }
-
       .genre-search {
-        width: 100%;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 9px 10px;
-        margin-top: 10px;
-        text-align: left
+        width: 100%; border: 1px solid var(--line); border-radius: 8px;
+        padding: 9px 10px; margin-top: 10px; text-align: left
       }
-
       .genre-picker-options input { accent-color: var(--accent) }
-
       .genre-custom { display: flex; gap: 7px; margin-top: 10px; align-items: center }
-
       .genre-custom input {
-        min-width: 0;
-        flex: 1;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 8px
+        min-width: 0; flex: 1; border: 1px solid var(--line);
+        border-radius: 8px; padding: 8px
       }
-
       .genre-custom button { padding: 7px 10px }
-
       .genre-picker-hint { font-size: 11px; color: var(--muted); margin: 7px 0 0 }
-
       .genre-badge { background: #f4eee2; color: #765322; border-color: #eadcc4 }
-
       .meta-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px }
-
       .universe-badge {
-        display: inline-flex;
-        max-width: 100%;
-        font-size: 11px;
-        background: #f0eafa;
-        color: #65458a;
-        border: 1px solid #e3d8f1;
-        border-radius: 999px;
-        padding: 3px 8px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis
+        display: inline-flex; max-width: 100%; font-size: 11px;
+        background: #f0eafa; color: #65458a; border: 1px solid #e3d8f1;
+        border-radius: 999px; padding: 3px 8px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis
       }
-
       .format-badge {
-        display: inline-flex;
-        max-width: 100%;
-        font-size: 11px;
-        background: #edf0f2;
-        color: #53616b;
-        border: 1px solid #dfe4e7;
-        border-radius: 999px;
-        padding: 3px 8px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis
+        display: inline-flex; max-width: 100%; font-size: 11px;
+        background: #edf0f2; color: #53616b; border: 1px solid #dfe4e7;
+        border-radius: 999px; padding: 3px 8px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis
       }
-
       .topic-badge {
-        display: inline-flex;
-        max-width: 100%;
-        font-size: 10px;
-        background: #f4f4f1;
-        color: #666;
-        border: 1px solid #e7e7e1;
-        border-radius: 999px;
-        padding: 3px 7px
+        display: inline-flex; max-width: 100%; font-size: 10px;
+        background: #f4f4f1; color: #666; border: 1px solid #e7e7e1;
+        border-radius: 999px; padding: 3px 7px
       }
-
       .series-badge {
-        display: inline-flex;
-        max-width: 100%;
-        font-size: 11px;
-        line-height: 1.35;
-        background: #e8f0f8;
-        color: #315b7d;
-        border: 1px solid #d5e3f0;
-        border-radius: 999px;
-        padding: 3px 8px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-top: 5px
+        display: inline-flex; max-width: 100%; font-size: 11px; line-height: 1.35;
+        background: #e8f0f8; color: #315b7d; border: 1px solid #d5e3f0;
+        border-radius: 999px; padding: 3px 8px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 5px
       }
-
       .book-series strong, .result-series strong { color: #315b7d }
-
       @media(max-width:720px) {
         .genre-picker-options { grid-template-columns: 1fr }
         .genre-custom { flex-wrap: wrap }
       }
-
       .genre-picker-options {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        justify-content: flex-start !important;
-        text-align: left !important;
-        padding: 10px 0 4px !important;
-        gap: 7px !important
+        display: flex !important; flex-direction: column !important;
+        align-items: stretch !important; justify-content: flex-start !important;
+        text-align: left !important; padding: 10px 0 4px !important; gap: 7px !important
       }
-
       .field .genre-picker-options label {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        gap: 9px !important;
-        margin: 0 !important;
-        padding: 3px 4px !important;
-        text-align: left !important;
-        font-size: 13px !important;
-        font-weight: 400 !important;
-        line-height: 1.4 !important
+        display: flex !important; flex-direction: row !important;
+        align-items: center !important; justify-content: flex-start !important;
+        width: 100% !important; min-width: 0 !important; gap: 9px !important;
+        margin: 0 !important; padding: 3px 4px !important; text-align: left !important;
+        font-size: 13px !important; font-weight: 400 !important; line-height: 1.4 !important
       }
-
       .field .genre-picker-options label span {
-        display: block !important;
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        text-align: left !important
+        display: block !important; flex: 1 1 auto !important;
+        min-width: 0 !important; text-align: left !important
       }
-
       .field .genre-picker-options input[type="checkbox"] {
-        display: inline-block !important;
-        appearance: auto !important;
-        -webkit-appearance: checkbox !important;
-        position: static !important;
-        flex: 0 0 16px !important;
-        width: 16px !important;
-        min-width: 16px !important;
-        max-width: 16px !important;
-        height: 16px !important;
-        min-height: 16px !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: initial !important;
-        box-shadow: none !important;
-        vertical-align: middle !important;
+        display: inline-block !important; appearance: auto !important;
+        -webkit-appearance: checkbox !important; position: static !important;
+        flex: 0 0 16px !important; width: 16px !important; min-width: 16px !important;
+        max-width: 16px !important; height: 16px !important; min-height: 16px !important;
+        margin: 0 !important; padding: 0 !important; border: initial !important;
+        box-shadow: none !important; vertical-align: middle !important;
         accent-color: var(--accent) !important
       }
-
       .genre-search {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        box-sizing: border-box !important;
-        text-align: left !important
+        display: block !important; width: 100% !important; max-width: 100% !important;
+        min-width: 0 !important; box-sizing: border-box !important; text-align: left !important
       }
-
       .version-label { font-size: 11px; color: #999; margin-top: 12px }
-
       :root[data-theme="dark"] {
-        color-scheme: dark;
-        --bg: #171a19;
-        --panel: #222725;
-        --ink: #edf1ee;
-        --muted: #a5afa9;
-        --line: #39423d;
-        --accent: #8db9a0;
-        --soft: #293b32;
-        --danger: #e18b83;
-        --shadow: 0 8px 30px #00000040;
+        color-scheme: dark; --bg: #171a19; --panel: #222725; --ink: #edf1ee;
+        --muted: #a5afa9; --line: #39423d; --accent: #8db9a0; --soft: #293b32;
+        --danger: #e18b83; --shadow: 0 8px 30px #00000040;
       }
-
       :root[data-theme="light"] {
-        color-scheme: light;
-        --bg: #f7f7f5;
-        --panel: #ffffff;
-        --ink: #252525;
-        --muted: #777777;
-        --line: #e8e7e3;
-        --accent: #315c4b;
-        --soft: #edf3ef;
-        --danger: #a33b35;
-        --shadow: 0 8px 30px #2222220a;
+        color-scheme: light; --bg: #f7f7f5; --panel: #ffffff; --ink: #252525;
+        --muted: #777777; --line: #e8e7e3; --accent: #315c4b; --soft: #edf3ef;
+        --danger: #a33b35; --shadow: 0 8px 30px #2222220a;
       }
-
       :root[data-theme="dark"] aside { background: #202623; color: #edf1ee; border-color: #39423d }
       :root[data-theme="dark"] .nav button { color: #c4cec7 }
       :root[data-theme="dark"] .nav button.active,
@@ -897,7 +410,6 @@
       :root[data-theme="dark"] .mobile-nav { background: #202623ed; border-color: #39423d }
       :root[data-theme="dark"] .mobile-nav button { color: #a5afa9 }
       :root[data-theme="dark"] .mobile-nav button.active { color: #a5d0b4 }
-
       :root[data-theme="dark"] .btn:not(.primary),
       :root[data-theme="dark"] .search input,
       :root[data-theme="dark"] .field input,
@@ -908,38 +420,22 @@
       :root[data-theme="dark"] .genre-picker,
       :root[data-theme="dark"] .genre-search,
       :root[data-theme="dark"] .genre-custom input {
-        background: #29312d;
-        color: #edf1ee;
-        border-color: #46534b;
+        background: #29312d; color: #edf1ee; border-color: #46534b;
       }
-
       :root[data-theme="dark"] .btn.primary {
-        background: #648f76;
-        border-color: #648f76;
-        color: #ffffff;
+        background: #648f76; border-color: #648f76; color: #ffffff;
       }
-
       :root[data-theme="dark"] input::placeholder,
       :root[data-theme="dark"] textarea::placeholder { color: #a5afa9; opacity: 1 }
-
       :root[data-theme="dark"] .language-options label,
       :root[data-theme="dark"] .genre-picker-options label { color: #d5ded8 }
-
       :root[data-theme="dark"] .quote {
-        background: #29312d;
-        color: #edf1ee;
-        border-color: #46534b;
+        background: #29312d; color: #edf1ee; border-color: #46534b;
       }
-
       :root[data-theme="dark"] .quote * { color: #edf1ee }
-
       .sync-version {
-        position: fixed;
-        right: 12px;
-        bottom: 10px;
-        font-size: 10px;
-        color: var(--muted);
-        opacity: 0.7;
+        position: fixed; right: 12px; bottom: 10px;
+        font-size: 10px; color: var(--muted); opacity: 0.7;
       }
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -951,6 +447,7 @@
       <p data-i18n="loginSub">Save your readings, notes and quotes to your Google Drive. Access from your computer or phone with the same account.</p>
       <button class="btn primary" style="width:100%;margin-top:22px" id="connectBtn" data-i18n="connectBtn">Continue with Google</button>
       <p style="font-size:12px;margin-top:14px" data-i18n="loginLegal">Each person uses their own Google account. Their library is stored exclusively in their own Drive.</p>
+      <div id="loginVersion" class="login-version"></div>
     </div>
     <div id="appView" class="app hidden">
       <aside>
@@ -965,7 +462,7 @@
           <p id="accountLabel" data-i18n="googleAccount">Google account</p>
           <p data-i18n="driveNote">Your library is stored in your own Google Drive.</p>
           <button class="btn" id="logoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
-          <p class="version-label" data-i18n="versionLabel">My Library · v1.9.7</p>
+          <p class="version-label" id="sideVersionLabel"></p>
         </div>
       </aside>
       <main class="main">
@@ -1092,11 +589,25 @@
     <script>
       (() => {
         'use strict';
-        const APP_VERSION = '1.9.7';
+
+        // ---- Version: single source of truth from <meta name="application-version"> ----
+        const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.9.7').trim();
+
         const $ = id => document.getElementById(id);
+
+        // ---- UI state (declared BEFORE any function uses them) ----
         let uiTheme = localStorage.getItem('miBibliotecaTheme') || 'dark';
         let uiLanguage = localStorage.getItem('miBibliotecaLanguage') || 'en';
 
+        // ---- App state (declared BEFORE applyUiLanguage runs) ----
+        const GOOGLE_CLIENT_ID = '54361659646-v1v2s0tgvls2c3q8iodfgp0t91s62iv0.apps.googleusercontent.com';
+        const DB_NAME = 'biblioteca.json', FOLDER_NAME = 'Mi Biblioteca Personal';
+        let tokenClient, accessToken = null, folderId = null, dataFileId = null,
+          books = [], activeBookId = null, currentPage = 'library', saveTimer,
+          authStage = 'Google', searchResultsData = [], searchViewMode = 'grid',
+          libraryViewMode = 'grid', authInProgress = false;
+
+        // ---- i18n dictionary ----
         const I18N = {
           en: {
             appName: 'My Library',
@@ -1117,7 +628,6 @@
             googleAccount: 'Google account',
             driveNote: 'Your library is stored in your own Google Drive.',
             logoutBtn: 'Change account / sign out',
-            versionLabel: 'My Library · v1.9.7',
             eyebrow: 'Your reading space',
             pageTitleLibrary: 'My library',
             pageSubLibrary: 'All your books, in one place.',
@@ -1291,111 +801,9 @@
             audienceBadge: a => 'Audience: ' + a,
             selectedNone: 'None',
             anyLanguageLabel: 'Any language',
-            filterNoneResults: 'No results with those filters. Try another genre or language.',
-            bookTitleLabel: 'Title *',
-            bookAuthorLabel: 'Author',
-            bookSeriesLabel: 'Series / franchise',
-            bookUniverseLabel: 'Universe',
-            bookFormatLabel: 'Format',
-            bookAudienceLabel: 'Audience',
-            bookIsbnLabel: 'ISBN',
-            bookPublishedLabel: 'Publication',
-            bookPublisherLabel: 'Publisher',
-            bookPagesLabel: 'Pages',
-            bookLanguageLabel: 'Language',
-            bookStatusLabel: 'Status',
-            bookStartedLabel: 'Start date',
-            bookFinishedLabel: 'End date',
-            bookRatingLabel: 'Rating (1-5)',
-            bookNotesLabel: 'Personal notes',
-            bookGenresLabel: 'Genres',
-            bookNotesPlaceholder: 'Ideas, reflections, summary…',
-            bookSeriesOrderLabel: 'Number in series',
-            bookSeriesOrderPlaceholder: 'E.g. 1, 2, 3.5 or Prequel',
-            bookSeriesOrderHint: 'Reading order within the series.',
-            bookUniversePlaceholder: 'Shared universe',
-            bookFormatPlaceholder: 'Novel, Light Novel, Manga…',
-            bookAudiencePlaceholder: 'Young Adult, Adult…',
-            bookStatusRead: 'Read',
-            bookStatusReading: 'Reading',
-            bookStatusPending: 'Pending',
-            bookRatingNone: 'Not rated',
-            closeLabel: 'Close',
-            modalBookTitle: 'Book',
-            resultAddBtn: '＋ Add',
-            resultAlready: 'Already added',
-            notesSearchAria: 'Search notes and quotes',
-            libraryFilterAria: 'Search in my library',
-            statusFilterAria: 'Filter by status',
-            languageFilterAria: 'Filter by language',
-            genreFilterAria: 'Filter by genre',
-            languageBtnAria: 'Interface language',
-            viewToggleLibraryAria: 'Library view',
-            viewToggleResultsAria: 'Results view',
-            searchFiltersAria: 'Search filters',
-            langEs: 'Español',
-            langEn: 'English',
-            langFr: 'Français',
-            langJa: '日本語',
-            langFilterLabel: 'Languages included',
-            bookDetailCoverAlt: title => `Cover of ${title}`,
-            resultCoverAlt: title => `Cover of ${title}`,
-            noGenreLabel: 'No genre',
-            unrated: 'Not rated',
-            pageOfLabel: 'Page',
-            quotePagePrefix: 'Page ',
-            quoteCommentPrefix: ' · ',
-            searchGoToLibrary: 'Search books',
-            selectGenres: 'Select genres',
-            genrePickerTitle: 'Genres',
-            addCustomGenreLabel: 'Add another genre…',
-            genreSearchAria: 'Filter genres',
-            genrePickerHintShort: 'Genres already on this book appear first. Changes do not reorder the list until you reopen the record.',
-            customGenreBtn: 'Add',
-            quoteTextLabelRequired: 'Quote text *',
-            quoteTextPlaceholder: 'Write the quote here...',
-            quotePageLabelShort: 'Page',
-            quotePagePlaceholder: 'Page number',
-            quoteCommentLabelShort: 'Comment',
-            quoteCommentPlaceholder: 'Personal comment',
-            cancelLabel: 'Cancel',
-            saveQuoteLabel: 'Save quote',
-            removeQuoteLabel: 'Remove quote',
-            manageQuotesLabel: 'Manage quotes',
-            backToBookLabel: 'Back to record',
-            addQuoteLabel: 'Add quote',
-            deleteQuoteLabel: 'Delete',
-            editQuoteLabel: 'Edit',
-            quoteSearchPlaceholder2: 'Search text, page or comment...',
-            quotesListEmpty: 'No matching quotes.',
-            pageIndicator: (a, b) => `Page ${a} of ${b}`,
-            prevLabel: 'Previous',
-            nextLabel: 'Next',
-            confirmDeleteBookMsg: 'Delete this book from your library?',
-            confirmDeleteQuoteMsg: 'Delete this quote?',
-            quotesSectionTitle: 'Favorite quotes',
-            noQuotesYetMsg: 'No quotes saved yet.',
-            viewAllQuotes: n => `View all quotes (${n})`,
-            manageQuotesTitleAttr: "Manage this book's quotes",
-            manageQuotesDisabledAttr: 'Save the book first to add quotes',
-            deleteBookLabel: 'Delete book',
-            saveToDriveLabel: 'Save to Drive',
-            labels: {
-              title: 'Title *', author: 'Author', series: 'Series / franchise',
-              seriesOrder: 'Number in series', universe: 'Universe', format: 'Format',
-              audience: 'Audience', isbn: 'ISBN', published: 'Publication',
-              publisher: 'Publisher', pages: 'Pages', language: 'Language',
-              genres: 'Genres', status: 'Status', started: 'Start date',
-              finished: 'End date', rating: 'Rating (1-5)', notes: 'Personal notes'
-            },
-            placeholders: {
-              series: 'Name of the saga or franchise',
-              seriesOrder: 'E.g. 1, 2, 3.5 or Prequel',
-              universe: 'Shared universe', format: 'Novel, Light Novel, Manga…',
-              audience: 'Young Adult, Adult…', notes: 'Ideas, reflections, summary…'
-            },
-            statuses: { read: 'Read', reading: 'Reading', pending: 'Pending' },
-            statusValues: { Leído: 'Read', Leyendo: 'Reading', Pendiente: 'Pending' }
+            statusValues: { Leído: 'Read', Leyendo: 'Reading', Pendiente: 'Pending' },
+            sideVersionLabel: () => `My Library · v${APP_VERSION}`,
+            loginVersionLabel: () => `v${APP_VERSION}`
           },
           es: {
             appName: 'Mi Biblioteca',
@@ -1416,7 +824,6 @@
             googleAccount: 'Cuenta Google',
             driveNote: 'Tu biblioteca se guarda en tu propio Google Drive.',
             logoutBtn: 'Cambiar de cuenta / salir',
-            versionLabel: 'Mi Biblioteca · v1.9.7',
             eyebrow: 'Tu espacio de lectura',
             pageTitleLibrary: 'Mi biblioteca',
             pageSubLibrary: 'Todos tus libros, en un solo lugar.',
@@ -1590,111 +997,9 @@
             audienceBadge: a => 'Público: ' + a,
             selectedNone: 'Ninguno',
             anyLanguageLabel: 'Cualquier idioma',
-            filterNoneResults: 'No hay resultados con esos filtros. Prueba con otro género o idioma.',
-            bookTitleLabel: 'Título *',
-            bookAuthorLabel: 'Autor',
-            bookSeriesLabel: 'Serie / franquicia',
-            bookUniverseLabel: 'Universo',
-            bookFormatLabel: 'Formato',
-            bookAudienceLabel: 'Público',
-            bookIsbnLabel: 'ISBN',
-            bookPublishedLabel: 'Publicación',
-            bookPublisherLabel: 'Editorial',
-            bookPagesLabel: 'Páginas',
-            bookLanguageLabel: 'Idioma',
-            bookStatusLabel: 'Estado',
-            bookStartedLabel: 'Fecha de inicio',
-            bookFinishedLabel: 'Fecha de fin',
-            bookRatingLabel: 'Valoración (1-5)',
-            bookNotesLabel: 'Notas personales',
-            bookGenresLabel: 'Géneros',
-            bookNotesPlaceholder: 'Ideas, reflexiones, resumen…',
-            bookSeriesOrderLabel: 'Número en la serie',
-            bookSeriesOrderPlaceholder: 'Ej. 1, 2, 3.5 o Precuela',
-            bookSeriesOrderHint: 'Orden de lectura dentro de la serie.',
-            bookUniversePlaceholder: 'Universo compartido',
-            bookFormatPlaceholder: 'Novel, Light Novel, Manga…',
-            bookAudiencePlaceholder: 'Young Adult, Adult…',
-            bookStatusRead: 'Leído',
-            bookStatusReading: 'Leyendo',
-            bookStatusPending: 'Pendiente',
-            bookRatingNone: 'Sin valorar',
-            closeLabel: 'Cerrar',
-            modalBookTitle: 'Libro',
-            resultAddBtn: '＋ Añadir',
-            resultAlready: 'Ya está añadido',
-            notesSearchAria: 'Buscar en notas y citas',
-            libraryFilterAria: 'Buscar en mi biblioteca',
-            statusFilterAria: 'Filtrar por estado',
-            languageFilterAria: 'Filtrar por idioma',
-            genreFilterAria: 'Filtrar por género',
-            languageBtnAria: 'Idioma de la interfaz',
-            viewToggleLibraryAria: 'Vista de mi biblioteca',
-            viewToggleResultsAria: 'Vista de resultados',
-            searchFiltersAria: 'Filtros de búsqueda',
-            langEs: 'Español',
-            langEn: 'English',
-            langFr: 'Français',
-            langJa: '日本語',
-            langFilterLabel: 'Idiomas incluidos',
-            bookDetailCoverAlt: title => `Portada de ${title}`,
-            resultCoverAlt: title => `Portada de ${title}`,
-            noGenreLabel: 'Sin género',
-            unrated: 'Sin valorar',
-            pageOfLabel: 'Página',
-            quotePagePrefix: 'Página ',
-            quoteCommentPrefix: ' · ',
-            searchGoToLibrary: 'Buscar libros',
-            selectGenres: 'Seleccionar géneros',
-            genrePickerTitle: 'Géneros',
-            addCustomGenreLabel: 'Añadir otro género…',
-            genreSearchAria: 'Filtrar géneros',
-            genrePickerHintShort: 'Los géneros que ya tiene este libro aparecen primero. Los cambios no reordenan la lista hasta que vuelvas a abrir la ficha.',
-            customGenreBtn: 'Añadir',
-            quoteTextLabelRequired: 'Texto de la cita *',
-            quoteTextPlaceholder: 'Escribe aquí la cita...',
-            quotePageLabelShort: 'Página',
-            quotePagePlaceholder: 'Número de página',
-            quoteCommentLabelShort: 'Comentario',
-            quoteCommentPlaceholder: 'Comentario personal',
-            cancelLabel: 'Cancelar',
-            saveQuoteLabel: 'Guardar cita',
-            removeQuoteLabel: 'Quitar cita',
-            manageQuotesLabel: 'Gestionar citas',
-            backToBookLabel: 'Volver a la ficha',
-            addQuoteLabel: 'Añadir cita',
-            deleteQuoteLabel: 'Eliminar',
-            editQuoteLabel: 'Editar',
-            quoteSearchPlaceholder2: 'Buscar texto, página o comentario...',
-            quotesListEmpty: 'No hay citas que coincidan.',
-            pageIndicator: (a, b) => `Página ${a} de ${b}`,
-            prevLabel: 'Anterior',
-            nextLabel: 'Siguiente',
-            confirmDeleteBookMsg: '¿Eliminar este libro de tu biblioteca?',
-            confirmDeleteQuoteMsg: '¿Eliminar esta cita?',
-            quotesSectionTitle: 'Citas favoritas',
-            noQuotesYetMsg: 'Todavía no hay citas guardadas.',
-            viewAllQuotes: n => `Ver todas las citas (${n})`,
-            manageQuotesTitleAttr: 'Gestionar las citas de este libro',
-            manageQuotesDisabledAttr: 'Guarda primero el libro para añadir citas',
-            deleteBookLabel: 'Eliminar libro',
-            saveToDriveLabel: 'Guardar en Drive',
-            labels: {
-              title: 'Título *', author: 'Autor', series: 'Serie / franquicia',
-              seriesOrder: 'Número en la serie', universe: 'Universo', format: 'Formato',
-              audience: 'Público', isbn: 'ISBN', published: 'Publicación',
-              publisher: 'Editorial', pages: 'Páginas', language: 'Idioma',
-              genres: 'Géneros', status: 'Estado', started: 'Fecha de inicio',
-              finished: 'Fecha de fin', rating: 'Valoración (1-5)', notes: 'Notas personales'
-            },
-            placeholders: {
-              series: 'Nombre de la saga o franquicia',
-              seriesOrder: 'Ej. 1, 2, 3.5 o Precuela',
-              universe: 'Universo compartido', format: 'Novel, Light Novel, Manga…',
-              audience: 'Young Adult, Adult…', notes: 'Ideas, reflexiones, resumen…'
-            },
-            statuses: { read: 'Leído', reading: 'Leyendo', pending: 'Pendiente' },
-            statusValues: { Leído: 'Leído', Leyendo: 'Leyendo', Pendiente: 'Pendiente' }
+            statusValues: { Leído: 'Leído', Leyendo: 'Leyendo', Pendiente: 'Pendiente' },
+            sideVersionLabel: () => `Mi Biblioteca · v${APP_VERSION}`,
+            loginVersionLabel: () => `v${APP_VERSION}`
           }
         };
 
@@ -1766,16 +1071,24 @@
             if ($('pageSub')) $('pageSub').textContent = t(sk);
           }
 
+          // Version labels (from APP_VERSION)
+          const loginVersion = $('loginVersion');
+          if (loginVersion) loginVersion.textContent = t('loginVersionLabel');
+          const sideVersion = $('sideVersionLabel');
+          if (sideVersion) sideVersion.textContent = t('sideVersionLabel');
+
           applyUiTheme();
           if (typeof render === 'function') render();
           if (currentPage === 'notes' && typeof renderNotes === 'function') renderNotes();
           if (searchResultsData && searchResultsData.length && typeof renderSearchResults === 'function') renderSearchResults();
-          updateLanguageSelectionLabel();
+          if (typeof updateLanguageSelectionLabel === 'function') updateLanguageSelectionLabel();
           if (typeof refreshLibraryFilterOptions === 'function') refreshLibraryFilterOptions();
         }
 
+        // Safe to call now: all state variables exist
         applyUiTheme();
         applyUiLanguage();
+
         $('languageBtn')?.addEventListener('change', () => {
           uiLanguage = $('languageBtn').value;
           localStorage.setItem('miBibliotecaLanguage', uiLanguage);
@@ -1787,13 +1100,7 @@
           applyUiTheme();
         });
 
-        const GOOGLE_CLIENT_ID = '54361659646-v1v2s0tgvls2c3q8iodfgp0t91s62iv0.apps.googleusercontent.com';
-        const DB_NAME = 'biblioteca.json', FOLDER_NAME = 'Mi Biblioteca Personal';
-        let tokenClient, accessToken = null, folderId = null, dataFileId = null,
-          books = [], activeBookId = null, currentPage = 'library', saveTimer,
-          authStage = 'Google', searchResultsData = [], searchViewMode = 'grid',
-          libraryViewMode = 'grid', authInProgress = false;
-
+        // ---- Auth / Drive helpers ----
         function setAuthBusy(busy, label) {
           authInProgress = busy;
           const btn = $('connectBtn');
@@ -1950,6 +1257,7 @@
           setSync(t('savedToDrive'), true);
         }
 
+        // ---- Rendering ----
         function coverHtml(book, cls = 'cover') {
           return book.cover
             ? `<img class="${cls}" src="${esc(book.cover)}" alt="${esc(t('bookDetailCoverAlt', book.title))}" loading="lazy" onerror="this.style.display='none'">`
@@ -2166,26 +1474,28 @@
 
         function refreshLibraryFilterOptions() {
           const lang = $('libraryLanguageFilter'), genre = $('libraryGenreFilter');
+          if (!lang || !genre) return;
           const oldLang = lang.value, oldGenre = genre.value;
           const langs = [...new Set(books.map(b => normalizeLanguage(b.language)).filter(Boolean))].sort();
           const genres = [...new Set(books.flatMap(b => splitGenres(extractLegacyMetadata(b).genre)))].sort();
-          lang.innerHTML = `<option value="" data-i18n="allLanguages">${esc(t('allLanguages'))}</option>` + langs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-          genre.innerHTML = `<option value="" data-i18n="allGenres">${esc(t('allGenres'))}</option>` + genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+          lang.innerHTML = `<option value="">${esc(t('allLanguages'))}</option>` + langs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+          genre.innerHTML = `<option value="">${esc(t('allGenres'))}</option>` + genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
           lang.value = langs.includes(oldLang) ? oldLang : '';
           genre.value = genres.includes(oldGenre) ? oldGenre : '';
         }
 
         function render() {
           refreshLibraryFilterOptions();
-          const q = $('libraryFilter').value.toLowerCase(),
-            st = $('statusFilter').value,
-            lang = $('libraryLanguageFilter').value,
-            genre = $('libraryGenreFilter').value;
+          const grid = $('bookGrid');
+          if (!grid) return;
+          const q = ($('libraryFilter')?.value || '').toLowerCase(),
+            st = $('statusFilter')?.value || '',
+            lang = $('libraryLanguageFilter')?.value || '',
+            genre = $('libraryGenreFilter')?.value || '';
           const filtered = books.filter(b => (!st || b.status === st)
             && (!lang || normalizeLanguage(b.language) === lang)
             && (!genre || splitGenres(extractLegacyMetadata(b).genre).includes(genre))
             && [b.title, b.author, b.isbn, b.genre, extractLegacyMetadata(b).series, b.series, b.universe, b.format, b.audience, b.language].join(' ').toLowerCase().includes(q));
-          const grid = $('bookGrid');
           grid.classList.toggle('list-mode', libraryViewMode === 'list');
           $('libraryGridBtn').classList.toggle('active', libraryViewMode === 'grid');
           $('libraryListBtn').classList.toggle('active', libraryViewMode === 'list');
@@ -2200,12 +1510,13 @@
         }
 
         function renderNotes() {
+          const notesList = $('notesList'); if (!notesList) return;
           const query = ($('notesSearch')?.value || '').trim().toLocaleLowerCase();
           const noteBooks = books.map(b => ({
             ...b,
             _matchingQuotes: (b.quotes || []).filter(q => !query || [q.text, q.comment, q.page, b.title, b.author, b.notes].join(' ').toLocaleLowerCase().includes(query))
           })).filter(b => ((b.notes || '').trim() || (b.quotes || []).length) && (!query || [b.title, b.author, b.notes].join(' ').toLocaleLowerCase().includes(query) || b._matchingQuotes.length));
-          $('notesList').innerHTML = noteBooks.length ? noteBooks.map(b => {
+          notesList.innerHTML = noteBooks.length ? noteBooks.map(b => {
             const showNotes = b.notes && (!query || [b.title, b.author, b.notes].join(' ').toLocaleLowerCase().includes(query));
             const qs = query ? b._matchingQuotes : (b.quotes || []);
             return `<div class="panel" style="margin-bottom:12px"><b>${esc(b.title)}</b><div class="book-author">${esc(b.author||'')}</div>${showNotes?`<p>${esc(b.notes)}</p>`:''}${qs.map(q=>`<div class="quote">“${esc(q.text)}”<br><small>${q.page?`${esc(t('pageLabel'))} ${esc(q.page)}`:''} ${q.comment?'· '+esc(q.comment):''}</small></div>`).join('')}<button class="btn" data-open="${esc(b.id)}">${esc(t('openRecordBtn'))}</button></div>`;
@@ -2303,7 +1614,7 @@
           updateGenrePicker();
           const mq = $('manageQuotes');
           mq.disabled = !b.id;
-          mq.title = b.id ? t('manageQuotesTitleAttr') : t('manageQuotesDisabledAttr');
+          mq.title = b.id ? t('manageQuotesTitle') : t('manageQuotesDisabled');
           mq.onclick = () => { if (b.id) openQuotesManager(b.id); };
           $('bookForm').onsubmit = async e => {
             e.preventDefault();
@@ -2444,7 +1755,7 @@
         }
 
         function renderSearchResults() {
-          const container = $('searchResults');
+          const container = $('searchResults'); if (!container) return;
           container.classList.toggle('list-mode', searchViewMode === 'list');
           $('gridViewBtn').classList.toggle('active', searchViewMode === 'grid');
           $('listViewBtn').classList.toggle('active', searchViewMode === 'list');
@@ -2485,7 +1796,8 @@
           const selected = [...document.querySelectorAll('#searchLanguageOptions input:checked')];
           const anyLanguage = selected.some(x => x.value === 'any');
           const labels = selected.filter(x => x.value !== 'any').map(x => x.parentElement.textContent.trim());
-          $('languageSelectionLabel').textContent = anyLanguage ? t('anyLanguageLabel') : labels.length ? labels.join(', ') : t('selectedNone');
+          const el = $('languageSelectionLabel');
+          if (el) el.textContent = anyLanguage ? t('anyLanguageLabel') : labels.length ? labels.join(', ') : t('selectedNone');
         }
 
         function updateSearchGenreOptions() {
@@ -2496,7 +1808,8 @@
             ['searchFormatFilter', t('allFormats'), b => [extractLegacyMetadata(b).format]]
           ];
           for (const [id, placeholder, get] of configs) {
-            const select = $(id), old = select.value;
+            const select = $(id); if (!select) continue;
+            const old = select.value;
             const values = [...new Set(searchResultsData.flatMap(get).filter(Boolean))].sort();
             select.innerHTML = `<option value="">${esc(placeholder)}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
             select.value = values.includes(old) ? old : '';
@@ -2640,6 +1953,7 @@
           finally { btn.disabled = false; btn.textContent = originalText; }
         }
 
+        // ---- Event wiring ----
         document.querySelectorAll('[data-page]').forEach(x => x.addEventListener('click', () => page(x.dataset.page)));
         $('connectBtn').onclick = initGoogle;
         window.addEventListener('load', () => {
