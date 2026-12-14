@@ -62,7 +62,7 @@
 const $ = id => document.getElementById(id);
 // CONFIGURACIÓN DEL PROPIETARIO: pega aquí el ID OAuth de tu proyecto de Google Cloud.
 // Es un identificador público de la aplicación, NO una contraseña ni un secreto.
-const GOOGLE_CLIENT_ID = 'PEGA_AQUI_TU_ID_DE_CLIENTE.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '54361659646-v1v2s0tgvls2c3q8iodfgp0t91s62iv0.apps.googleusercontent.com';
 const DB_NAME = 'biblioteca.json', FOLDER_NAME = 'Mi Biblioteca Personal';
 let tokenClient, accessToken = null, folderId = null, dataFileId = null, books = [], activeBookId = null, currentPage = 'library', saveTimer;
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
