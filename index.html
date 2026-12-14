@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.10.2">
+    <meta name="application-version" content="1.10.3">
     <title>My Library</title>
     <style>
       :root {
@@ -52,15 +52,27 @@
         grid-template-columns: 245px minmax(0, 1fr)
       }
 
-      aside {
-        border-right: 1px solid var(--line);
-        background: #fbfbfa;
-        padding: 26px 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 26px
-      }
+aside {
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
 
+.side-spacer {
+  flex: 1;
+}
+
+.side-note {
+  flex-shrink: 0;
+}
       .brand {
         display: flex;
         align-items: center;
@@ -506,15 +518,16 @@
         z-index: 10
       }
 
-      .modal {
-        background: var(--bg);
-        border-radius: 16px;
-        width: min(760px, 100%);
-        max-height: 92dvh;
-        overflow: auto;
-        padding: 22px;
-        box-shadow: 0 20px 70px #0003
-      }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: min(760px, 100%);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 22px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.55);
+}
 
       .modal-head {
         display: flex;
@@ -1309,16 +1322,32 @@
       <div id="loginVersion" class="login-version"></div>
     </div>
     <div id="appView" class="app hidden">
-      <aside>
-        <div class="brand"><span class="brandmark">B</span><span data-i18n="appName">My Library</span></div>
-        <nav class="nav"><button class="active" data-page="library" data-i18n="navLibrary">▦ My library</button><button data-page="search" data-i18n="navSearch">⌕ Search books</button><button data-page="notes" data-i18n="navNotes">✎ Notes and quotes</button></nav>
-        <div class="side-note">
-          <div id="driveStatus" class="status"><i class="dot"></i><span data-i18n="connectingDrive">Connecting to Drive…</span></div>
-          <p id="accountLabel" data-i18n="googleAccount">Google account</p>
-          <p data-i18n="driveNote">Your library is stored in your own Google Drive.</p><button class="btn" id="logoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
-          <p class="version-label" id="sideVersionLabel"></p>
-        </div>
-      </aside>
+<aside>
+  <div class="brand">
+    <span class="brandmark">B</span>
+    <span data-i18n="appName">My Library</span>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-page="library" data-i18n="navLibrary">▦ My library</button>
+    <button data-page="search" data-i18n="navSearch">⌕ Search books</button>
+    <button data-page="notes" data-i18n="navNotes">✎ Notes and quotes</button>
+  </nav>
+
+  <div class="side-spacer"></div>
+
+  <div class="side-note">
+    <div id="driveStatus" class="status">
+      <i class="dot"></i>
+      <span data-i18n="connectingDrive">Connecting to Drive…</span>
+    </div>
+    <p id="accountLabel" data-i18n="googleAccount">Google account</p>
+    <p data-i18n="driveNote">Your library is stored in your own Google Drive.</p>
+    <button class="btn" id="logoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
+  </div>
+
+  <p class="version-label" id="sideVersionLabel"></p>
+</aside>
       <main class="main">
         <div class="top">
           <div>
@@ -1387,6 +1416,15 @@
         <div id="modalContent"></div>
       </div>
     </div>
+<div id="coverModalWrap" class="modal-wrap hidden" style="z-index:20;background:rgba(0,0,0,.78)">
+  <div class="modal" style="background:var(--panel);border:1px solid var(--border);max-width:900px">
+    <div class="modal-head">
+      <h2 id="coverModalTitle">Editar portada</h2>
+      <button class="x" id="closeCoverModal" aria-label="Close">×</button>
+    </div>
+    <div id="coverModalContent"></div>
+  </div>
+</div>
     <div id="toast" class="toast hidden"></div>
     <script>
       window.normalizeLanguage = function(value) {
@@ -1433,7 +1471,7 @@
     <script>
       (() => {
           'use strict';
-          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.10.2').trim();
+          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.10.3').trim();
           const $ = id => document.getElementById(id);
           let uiTheme = localStorage.getItem('miBibliotecaTheme') || 'dark';
           let uiLanguage = localStorage.getItem('miBibliotecaLanguage') || 'en';
@@ -2179,7 +2217,8 @@ async function searchBookCovers(book) {
   const query = [book.title, book.author].filter(Boolean).join(' ');
   if (!query) return toast(t('toastSearchEmpty'));
 
-  openModal(t('coverSearchTitle'), `
+$('coverModalTitle').textContent = t('coverSearchTitle');
+$('coverModalContent').innerHTML = `
     <div class="field">
       <label>${esc(t('coverUrlLabel'))}</label>
       <input id="manualCoverUrl" type="url" placeholder="https://...">
@@ -2193,8 +2232,11 @@ async function searchBookCovers(book) {
     <p class="muted">${esc(t('searching'))}</p>
     <div id="coverSearchResults" class="search-results"
          style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;max-height:45vh;overflow-y:auto;padding:6px"></div>
-  `);
-
+  `;
+  $('coverModalWrap').classList.remove('hidden');
+$('closeCoverModal').onclick = () => {
+  $('coverModalWrap').classList.add('hidden');
+};
   const container = $('coverSearchResults');
 
   $('manualCoverUrl').addEventListener('input', () => {
@@ -2223,8 +2265,7 @@ async function searchBookCovers(book) {
       if (trigger) trigger.innerHTML =
         `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
     }
-    closeModal();
-  }
+$('coverModalWrap').classList.add('hidden');  }
 
   let results = [];
 
