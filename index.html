@@ -53,27 +53,35 @@
   --danger: #a33b35;
   --shadow: 0 8px 30px #2222220a;
 }
-/* AJUSTES DEL MENÚ LATERAL EN TEMA OSCURO */
-:root[data-theme="dark"] .sidebar {
+/* MENÚ LATERAL Y NAVEGACIÓN MÓVIL */
+:root[data-theme="dark"] aside {
   background: #202623;
   color: #edf1ee;
   border-color: #39423d;
 }
 
-:root[data-theme="dark"] .sidebar * {
-  border-color: #39423d;
+:root[data-theme="dark"] .nav button {
+  color: #c4cec7;
 }
 
-:root[data-theme="dark"] .sidebar .nav-item,
-:root[data-theme="dark"] .sidebar button {
-  color: #dce5df;
-}
-
-:root[data-theme="dark"] .sidebar .nav-item.active {
+:root[data-theme="dark"] .nav button.active,
+:root[data-theme="dark"] .nav button:hover {
   background: #34483d;
   color: #ffffff;
 }
-</style>
+
+:root[data-theme="dark"] .mobile-nav {
+  background: #202623ed;
+  border-color: #39423d;
+}
+
+:root[data-theme="dark"] .mobile-nav button {
+  color: #a5afa9;
+}
+
+:root[data-theme="dark"] .mobile-nav button.active {
+  color: #a5d0b4;
+}</style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
