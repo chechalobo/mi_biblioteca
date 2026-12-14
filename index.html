@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f7f5">
-<meta name="application-version" content="1.9.4">
+<meta name="application-version" content="1.9.5">
 <title>Mi Biblioteca</title>
 <style>
 :root{
@@ -53,6 +53,26 @@
   --danger: #a33b35;
   --shadow: 0 8px 30px #2222220a;
 }
+/* AJUSTES DEL MENÚ LATERAL EN TEMA OSCURO */
+:root[data-theme="dark"] .sidebar {
+  background: #202623;
+  color: #edf1ee;
+  border-color: #39423d;
+}
+
+:root[data-theme="dark"] .sidebar * {
+  border-color: #39423d;
+}
+
+:root[data-theme="dark"] .sidebar .nav-item,
+:root[data-theme="dark"] .sidebar button {
+  color: #dce5df;
+}
+
+:root[data-theme="dark"] .sidebar .nav-item.active {
+  background: #34483d;
+  color: #ffffff;
+}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -68,7 +88,7 @@
   <aside>
     <div class="brand"><span class="brandmark">B</span> Mi Biblioteca</div>
     <nav class="nav"><button class="active" data-page="library">▦ &nbsp; Mi biblioteca</button><button data-page="search">⌕ &nbsp; Buscar libros</button><button data-page="notes">✎ &nbsp; Notas y citas</button></nav>
-    <div class="side-note"><div id="driveStatus" class="status"><i class="dot"></i> Conectando con Drive…</div><p id="accountLabel">Cuenta Google</p><p>Tu biblioteca se guarda en tu propio Google Drive.</p><button class="btn" id="logoutBtn">Cambiar de cuenta / salir</button><p class="version-label">Mi Biblioteca · v1.9.4</p></div>
+    <div class="side-note"><div id="driveStatus" class="status"><i class="dot"></i> Conectando con Drive…</div><p id="accountLabel">Cuenta Google</p><p>Tu biblioteca se guarda en tu propio Google Drive.</p><button class="btn" id="logoutBtn">Cambiar de cuenta / salir</button><p class="version-label">Mi Biblioteca · v1.9.5</p></div>
   </aside>
   <main class="main">
     <div class="top"><div><div class="eyebrow">Tu espacio de lectura</div><h1 class="h1" id="pageTitle">Mi biblioteca</h1><p class="sub" id="pageSub">Todos tus libros, en un solo lugar.</p></div><div class="actions">
@@ -104,7 +124,7 @@ window.normalizeLanguage = function(value){
 <script>
 (() => {
 'use strict';
-const APP_VERSION = '1.9.4';
+const APP_VERSION = '1.9.5';
 const $ = id => document.getElementById(id);
 // Preferencia de tema
 let uiTheme = localStorage.getItem('miBibliotecaTheme') || 'dark';
