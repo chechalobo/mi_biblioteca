@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.13.1">
+    <meta name="application-version" content="1.13.2">
     <title>My Library</title>
     <style>
       :root {
@@ -1357,9 +1357,10 @@
               <option value="" data-i18n="allLanguages">All languages</option>
             </select><select id="libraryCategoryFilter" aria-label="Filter by category">
               <option value="" data-i18n="allCategories">All categories</option>
-            </select><select id="libraryGenreFilter" aria-label="Filter by genre">
-              <option value="" data-i18n="allGenres">All genres</option>
-            </select><select id="libraryTagFilter" aria-label="Filter by tag">
+            </select><input id="libraryGenreSearch" type="search" placeholder="Search genres…" aria-label="Search genres">
+<select id="libraryGenreFilter" aria-label="Filter by genre">
+  <option value="" data-i18n="allGenres">All genres</option>
+</select><select id="libraryTagFilter" aria-label="Filter by tag">
               <option value="">All tags</option>
             </select>
             <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
@@ -2745,25 +2746,30 @@ const remaining = allGenres.filter(g => !chosenKeys.has(g.toLocaleLowerCase()));
             return languages[key] || '';
           }
 
-          function refreshLibraryFilterOptions() {
-            const lang = $('libraryLanguageFilter'), category = $('libraryCategoryFilter'),
-              genre = $('libraryGenreFilter'), tag = $('libraryTagFilter');
-            if (!lang || !genre) return;
-            const oldLang = lang.value, oldCategory = category?.value || '',
-              oldGenre = genre.value, oldTag = tag?.value || '';
-            const langs = [...new Set(books.map(b => normalizeLanguage(b.language)).filter(Boolean))].sort();
-            const categories = [...new Set(books.map(b => BookMetadata.normalize(b).category).filter(Boolean))].sort();
-            const genres = [...new Set(books.flatMap(b => splitGenres(extractLegacyMetadata(b).genre)))].sort();
-            const tags = [...new Set(books.flatMap(b => BookMetadata.list(b.tags)))].sort();
-            lang.innerHTML = `<option value="">${esc(t('allLanguages'))}</option>` + langs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-            if (category) category.innerHTML = `<option value="">${esc(t('allCategories'))}</option>` + categories.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-            genre.innerHTML = `<option value="">${esc(t('allGenres'))}</option>` + genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-            if (tag) tag.innerHTML = `<option value="">${esc(t('allTags'))}</option>` + tags.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-            lang.value = langs.includes(oldLang) ? oldLang : '';
-            if (category) category.value = categories.includes(oldCategory) ? oldCategory : '';
-            genre.value = genres.includes(oldGenre) ? oldGenre : '';
-            if (tag) tag.value = tags.includes(oldTag) ? oldTag : '';
-          }
+function refreshLibraryFilterOptions() {
+    const lang = $('libraryLanguageFilter'), category = $('libraryCategoryFilter'),
+      genre = $('libraryGenreFilter'), tag = $('libraryTagFilter');
+    if (!lang || !genre) return;
+    const oldLang = lang.value, oldCategory = category?.value || '',
+      oldGenre = genre.value, oldTag = tag?.value || '';
+    const langs = [...new Set(books.map(b => normalizeLanguage(b.language)).filter(Boolean))].sort();
+    const categories = [...new Set(books.map(b => BookMetadata.normalize(b).category).filter(Boolean))].sort();
+    const genres = [...new Set(books.flatMap(b => splitGenres(extractLegacyMetadata(b).genre)))].sort();
+    const tags = [...new Set(books.flatMap(b => BookMetadata.list(b.tags)))].sort();
+
+    const genreSearch = $('libraryGenreSearch')?.value.trim().toLocaleLowerCase() || '';
+    const visibleGenres = genres.filter(x => x.toLocaleLowerCase().includes(genreSearch));
+
+    lang.innerHTML = `<option value="">${esc(t('allLanguages'))}</option>` + langs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    if (category) category.innerHTML = `<option value="">${esc(t('allCategories'))}</option>` + categories.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    genre.innerHTML = `<option value="">${esc(t('allGenres'))}</option>` + visibleGenres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    if (tag) tag.innerHTML = `<option value="">${esc(t('allTags'))}</option>` + tags.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+
+    lang.value = langs.includes(oldLang) ? oldLang : '';
+    if (category) category.value = categories.includes(oldCategory) ? oldCategory : '';
+    genre.value = visibleGenres.includes(oldGenre) ? oldGenre : '';
+    if (tag) tag.value = tags.includes(oldTag) ? oldTag : '';
+}
 
           function render() {
             refreshLibraryFilterOptions();
@@ -3591,7 +3597,7 @@ function renderSearchResults() {
                 $('libraryFilter') && ($('libraryFilter').oninput = render);
                 $('statusFilter') && ($('statusFilter').onchange = render);
                 $('libraryLanguageFilter') && ($('libraryLanguageFilter').onchange = render);
-                $('libraryGenreFilter') && ($('libraryGenreFilter').onchange = render);
+                $('libraryGenreSearch') && ($('libraryGenreSearch').oninput = refreshLibraryFilterOptions);
                 $('libraryCategoryFilter') && ($('libraryCategoryFilter').onchange = render);
                 $('libraryTagFilter') && ($('libraryTagFilter').onchange = render);
                 $('libraryGridBtn') && ($('libraryGridBtn').onclick = () => {
