@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.13.0">
+    <meta name="application-version" content="1.13.1">
     <title>My Library</title>
     <style>
       :root {
@@ -1362,7 +1362,7 @@
             </select><select id="libraryTagFilter" aria-label="Filter by tag">
               <option value="">All tags</option>
             </select>
-            <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="completeGenresBtn" data-i18n="completeGenresBtn">Complete genres</button><button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
+            <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
           </div>
           <div id="bookGrid" class="grid bookshelf"></div>
         </section>
@@ -2482,14 +2482,14 @@
                 if (!out.audience) out.audience = cleanLabel(value);
                 continue;
               }
-              const found = genreMap.find(([re]) => re.test(value));
-              if (found) genres.push(found[1]);
-              else topics.push(cleanLabel(value));
+const found = genreMap.find(([re]) => re.test(value));
+if (found) genres.push(found[1]);
+else genres.push(cleanLabel(value));
             }
             out.genre = [...new Set(genres.map(x => {
               const f = genreMap.find(([re]) => re.test(x));
               return f ? f[1] : cleanLabel(x);
-            }))].slice(0, 8).join(', ');
+            }))].join(', ');
             out.topics = [...new Set(topics.map(cleanLabel))].filter(Boolean).slice(0, 8);
             return out;
           }
@@ -2527,7 +2527,7 @@
               const label = found ? found[1] : cleanLabel(value);
               if (!out.includes(label)) out.push(label);
             }
-            return out.slice(0, 8).join(', ');
+            return out.join(', ');
           }
 
           function extractLegacyMetadata(book) {
@@ -2568,7 +2568,9 @@
           function genrePickerHtml(value) {
             const chosen = splitGenres(value);
             const chosenKeys = new Set(chosen.map(g => g.toLocaleLowerCase()));
-            const remaining = STANDARD_GENRES.filter(g => !chosenKeys.has(g.toLocaleLowerCase()));
+const libraryGenres = books.flatMap(b => splitGenres(extractLegacyMetadata(b).genre));
+const allGenres = [...new Set([...STANDARD_GENRES, ...libraryGenres])].sort();
+const remaining = allGenres.filter(g => !chosenKeys.has(g.toLocaleLowerCase()));
             const options = [...chosen, ...remaining];
             return `<div class="field full"><label>${esc(t('lblGenres'))}</label><details class="genre-picker"><summary id="genrePickerSummary">${chosen.length?esc(chosen.join(', ')):esc(t('genresSummaryEmpty'))}</summary><input class="genre-search" id="genreSearchInput" type="search" placeholder="${esc(t('genreSearchPlaceholder'))}" aria-label="${esc(t('genreSearchAria'))}"><div class="genre-picker-options">${options.map(g=>`<label data-genre-label="${esc(g.toLowerCase())}"><input type="checkbox" class="genre-choice" value="${esc(g)}" ${chosenKeys.has(g.toLocaleLowerCase())?'checked':''}><span>${esc(g)}</span></label>`).join('')}</div><div class="genre-custom"><input id="customGenreInput" placeholder="${esc(t('genreCustomPlaceholder'))}"><button type="button" class="btn" id="addCustomGenre">${esc(t('genreAddBtn'))}</button></div><p class="genre-picker-hint">${esc(t('genrePickerHint'))}</p></details><input type="hidden" name="genre" id="genreValue" value="${esc(chosen.join(', '))}"></div>`;
           }
@@ -2751,7 +2753,7 @@
               oldGenre = genre.value, oldTag = tag?.value || '';
             const langs = [...new Set(books.map(b => normalizeLanguage(b.language)).filter(Boolean))].sort();
             const categories = [...new Set(books.map(b => BookMetadata.normalize(b).category).filter(Boolean))].sort();
-            const genres = [...new Set(books.flatMap(b => splitGenres(b.genre)))].sort();
+            const genres = [...new Set(books.flatMap(b => splitGenres(extractLegacyMetadata(b).genre)))].sort();
             const tags = [...new Set(books.flatMap(b => BookMetadata.list(b.tags)))].sort();
             lang.innerHTML = `<option value="">${esc(t('allLanguages'))}</option>` + langs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
             if (category) category.innerHTML = `<option value="">${esc(t('allCategories'))}</option>` + categories.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
@@ -2787,7 +2789,8 @@
             grid.innerHTML = filtered.length ? filtered.map(b => {
               const meta = extractLegacyMetadata(b);
               const statusLabel = (I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status || t('unknownStatus');
-              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${BookMetadata.normalize(b).category?`<div class="meta-badges"><span class="tag">${esc(BookMetadata.normalize(b).category)}</span></div>`:''}${genreBadges(meta.genre)}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
+              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${BookMetadata.normalize(b).category?`<div class="meta-badges"><span class="tag">${esc(BookMetadata.normalize(b).category)}</span></div>`:''}${genreBadges(meta.genre)}
+${b.tags ? `<div class="meta-badges">${(Array.isArray(b.tags) ? b.tags : String(b.tags).split(',')).map(tag => tag.trim()).filter(Boolean).map(tag => `<span class="tag">${esc(tag)}</span>`).join('')}</div>` : ''}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
             }).join('') : `<div class="empty" style="grid-column:1/-1"><strong>${books.length?esc(t('emptyResultsTitle')):esc(t('emptyLibraryTitle'))}</strong>${books.length?esc(t('emptyResultsSub')):esc(t('emptyLibrarySub'))}<br><button class="btn primary" style="margin-top:14px" onclick="document.getElementById('searchBooksBtn').click();document.getElementById('bookQuery').focus()">${esc(t('searchBooksCta'))}</button></div>`;
             renderNotes();
           }
@@ -2906,7 +2909,7 @@
             openModal(title, `<form id="bookForm"><div class="detail-layout"><div><div id="coverEditorTrigger" class="cover-editor-trigger"
        title="Editar portada" style="cursor:pointer">
     ${coverHtml(b,'detail-cover')}
-  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div><div class="field"><label>${esc(t('lblCategory'))}</label><select name="category"><option value="">—</option>${BOOK_CATEGORIES.map(c=>`<option value="${esc(c)}" ${BookMetadata.normalize(b).category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>${genrePickerHtml(extractLegacyMetadata(b).genre)}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div><div class="field"><label>${esc(t('lblCategory'))}</label><select name="category"><option value="">—</option>${BOOK_CATEGORIES.map(c=>`<option value="${esc(c)}" ${BookMetadata.normalize(b).category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
             document.querySelectorAll('.genre-choice').forEach(x => x.addEventListener('change', updateGenrePicker));
             $('genreSearchInput').addEventListener('input', e => {
               const q = e.target.value.trim().toLowerCase();
