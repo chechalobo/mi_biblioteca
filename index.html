@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.11.0">
+    <meta name="application-version" content="1.12.0">
     <title>My Library</title>
     <style>
       :root {
@@ -1362,7 +1362,7 @@
             </select><select id="libraryTagFilter" aria-label="Filter by tag">
               <option value="">All tags</option>
             </select>
-            <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="completeGenresBtn" data-i18n="completeGenresBtn">Complete genres</button>
+            <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="completeGenresBtn" data-i18n="completeGenresBtn">Complete genres</button><button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
           </div>
           <div id="bookGrid" class="grid bookshelf"></div>
         </section>
@@ -1481,7 +1481,7 @@
     <script>
       // Independent version stamp; remains visible if the main app script fails.
       (() => {
-        const version = (document.querySelector('meta[name="application-version"]')?.content || '1.11.0').trim();
+        const version = (document.querySelector('meta[name="application-version"]')?.content || '1.12.0').trim();
         const paint = () => {
           const login = document.getElementById('loginVersion');
           const side = document.getElementById('sideVersionLabel');
@@ -1495,7 +1495,7 @@
     <script>
       (() => {
           'use strict';
-          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.11.0').trim();
+          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.12.0').trim();
           const $ = id => document.getElementById(id);
 
           // MODULE REGISTRY: register future self-contained modules here.
@@ -1608,11 +1608,14 @@
               statusPending: 'Pending',
               allLanguages: 'All languages',
               allGenres: 'All genres',
+              allCategories: 'All categories',
+              allTags: 'All tags',
               viewGrid: '▦ Grid',
               viewList: '☷ List',
               viewGridTitle: 'Grid view',
               viewListTitle: 'List view',
               completeGenresBtn: 'Complete genres',
+              updateLibraryBtn: 'Update missing data',
               bookQueryLabel: 'Title, author or ISBN',
               bookQueryPlaceholder: 'E.g. One Hundred Years of Solitude, Gabriel García Márquez…',
               languagesIncluded: 'Languages included:',
@@ -1820,11 +1823,14 @@
               statusPending: 'Pendiente',
               allLanguages: 'Todos los idiomas',
               allGenres: 'Todos los géneros',
+              allCategories: 'Todas las categorías',
+              allTags: 'Todas las etiquetas',
               viewGrid: '▦ Cuadrícula',
               viewList: '☷ Lista',
               viewGridTitle: 'Vista cuadrícula',
               viewListTitle: 'Vista lista',
               completeGenresBtn: 'Completar géneros',
+              updateLibraryBtn: 'Actualizar datos faltantes',
               bookQueryLabel: 'Título, autor o ISBN',
               bookQueryPlaceholder: 'Ej. Cien años de soledad, Gabriel García Márquez…',
               languagesIncluded: 'Idiomas incluidos:',
@@ -2318,7 +2324,7 @@
             const container = $('coverSearchResults');
             $('manualCoverUrl').addEventListener('input', () => {
               const url = $('manualCoverUrl').value.trim();
-              $('manualCoverPreview').innerHTML = url ? `<img src="${esc(url)}" style="width:90px;height:130px;object-fit:contain" onerror="this.style.display='none'">` : '';
+              $('manualCoverPreview').innerHTML = url ? `<img src="${esc(url)}" style="width:90px;height:130px;object-fit:contain" onerror="this.outerHTML='<span class=&quot;cover-empty&quot;>▤</span>'">` : '';
             });
             $('applyManualCover').onclick = () => {
               const url = $('manualCoverUrl').value.trim();
@@ -2332,10 +2338,10 @@
               if (input) input.value = url;
               const preview = form?.querySelector('.detail-cover');
               if (preview) {
-                preview.outerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+                preview.outerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.outerHTML='<div class=&quot;cover-empty&quot;>▤</div>'">`;
               } else {
                 const trigger = $('coverEditorTrigger');
-                if (trigger) trigger.innerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+                if (trigger) trigger.innerHTML = `<img class="detail-cover" src="${esc(url)}" alt="" onerror="this.outerHTML='<div class=&quot;cover-empty&quot;>▤</div>'">`;
               }
               $('coverModalWrap').classList.add('hidden');
             }
@@ -2355,6 +2361,12 @@
                 title: v.title || '',
                 author: (v.author_name || []).join(', '),
                 source: 'Open Library'
+              }))),
+              fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('title:(' + query + ') AND mediatype:texts') + '&fl[]=identifier,title,creator&rows=20&output=json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => (d.response?.docs || []).map(v => ({
+                cover: v.identifier ? 'https://archive.org/services/img/' + encodeURIComponent(v.identifier) : '',
+                title: v.title || '',
+                author: Array.isArray(v.creator) ? v.creator.join(', ') : (v.creator || ''),
+                source: 'Internet Archive'
               })))
             ]);
             for (const result of requests) {
@@ -2366,7 +2378,7 @@
               return;
             }
             container.innerHTML = results.map((item, index) => `
-    <div class="panel" style="display:flex;flex-direction:column;align-items:center;padding:10px;gap:7px"><img src="${esc(item.cover)}" alt="" loading="lazy"
+    <div class="panel" style="display:flex;flex-direction:column;align-items:center;padding:10px;gap:7px"><img src="${esc(item.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;cover-empty&quot;>▤</span>'"
         style="width:90px;height:130px;object-fit:contain"><small>${esc(item.source)}</small><small style="text-align:center">${esc(item.title)}</small><button type="button" class="btn primary" data-cover-index="${index}">
         ${esc(t('coverChoose'))}
       </button></div>
@@ -2711,7 +2723,7 @@
             lang.innerHTML = `<option value="">${esc(t('allLanguages'))}</option>` + langs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
             if (category) category.innerHTML = `<option value="">${esc(t('allCategories'))}</option>` + categories.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
             genre.innerHTML = `<option value="">${esc(t('allGenres'))}</option>` + genres.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-            if (tag) tag.innerHTML = `<option value="">All tags</option>` + tags.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+            if (tag) tag.innerHTML = `<option value="">${esc(t('allTags'))}</option>` + tags.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
             lang.value = langs.includes(oldLang) ? oldLang : '';
             if (category) category.value = categories.includes(oldCategory) ? oldCategory : '';
             genre.value = genres.includes(oldGenre) ? oldGenre : '';
@@ -2742,7 +2754,7 @@
             grid.innerHTML = filtered.length ? filtered.map(b => {
               const meta = extractLegacyMetadata(b);
               const statusLabel = (I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status || t('unknownStatus');
-              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${genreBadges(meta.genre)}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
+              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${BookMetadata.normalize(b).category?`<div class="meta-badges"><span class="tag">${esc(BookMetadata.normalize(b).category)}</span></div>`:''}${genreBadges(meta.genre)}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
             }).join('') : `<div class="empty" style="grid-column:1/-1"><strong>${books.length?esc(t('emptyResultsTitle')):esc(t('emptyLibraryTitle'))}</strong>${books.length?esc(t('emptyResultsSub')):esc(t('emptyLibrarySub'))}<br><button class="btn primary" style="margin-top:14px" onclick="document.getElementById('searchBooksBtn').click();document.getElementById('bookQuery').focus()">${esc(t('searchBooksCta'))}</button></div>`;
             renderNotes();
           }
@@ -3391,30 +3403,80 @@ function renderSearchResults() {
               }
 
               // MODULE: LIBRARY DATA MAINTENANCE
-              // Enrichment providers can be attached here; patches never overwrite populated fields.
+              // Preview first; selected fields are applied only when the user confirms.
               const LibraryMaintenance = (() => {
-                const fields = ['category','genre','tags','isbn','published','publisher','pages','language','cover'];
+                const fields = ['isbn','published','publisher','pages','language','cover','genre'];
+                let proposals = [];
+                const empty = value => value == null || value === '' || (Array.isArray(value) && value.length === 0);
+                const clean = value => String(value || '').trim();
+                function missing(book) { return fields.filter(key => empty(book[key])); }
                 function previewMissingFields() {
-                  return books.map(book => ({
-                    id: book.id, title: book.title || '', author: book.author || '',
-                    missing: fields.filter(key => book[key] == null || book[key] === '' ||
-                      (Array.isArray(book[key]) && book[key].length === 0))
-                  })).filter(row => row.missing.length);
+                  return books.filter(book => missing(book).length).map(book => ({
+                    id: book.id, title: book.title || '', author: book.author || '', missing: missing(book)
+                  }));
                 }
-                function applySafePatch(bookId, patch) {
-                  const index = books.findIndex(book => book.id === bookId);
-                  if (index < 0 || !patch || typeof patch !== 'object') return false;
-                  const safe = {};
-                  for (const [key, value] of Object.entries(patch)) {
-                    const current = books[index][key];
-                    const empty = current == null || current === '' || (Array.isArray(current) && current.length === 0);
-                    if (empty && value != null && value !== '') safe[key] = value;
+                function safePatch(book, patch) {
+                  const out = {};
+                  for (const [key, value] of Object.entries(patch || {})) {
+                    if (missing(book).includes(key) && !empty(value)) out[key] = value;
                   }
-                  if (!Object.keys(safe).length) return false;
-                  books[index] = { ...books[index], ...safe };
-                  return true;
+                  return out;
                 }
-                return Object.freeze({ previewMissingFields, applySafePatch });
+                async function lookup(book) {
+                  const q = book.isbn ? 'isbn:' + book.isbn : `intitle:${book.title}${book.author ? ' inauthor:' + book.author : ''}`;
+                  const [g,o] = await Promise.allSettled([
+                    fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=8').then(r=>r.ok?r.json():Promise.reject(r.status)),
+                    fetch('https://openlibrary.org/search.json?' + (book.isbn ? 'isbn=' + encodeURIComponent(book.isbn) : 'title=' + encodeURIComponent(book.title)) + '&limit=8&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject').then(r=>r.ok?r.json():Promise.reject(r.status))
+                  ]);
+                  const norm = x => clean(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+                  let candidates=[];
+                  if (g.status==='fulfilled') for (const item of g.value.items||[]) {
+                    const v=item.volumeInfo||{};
+                    const ids=(v.industryIdentifiers||[]).map(x=>x.identifier);
+                    const exact=book.isbn ? ids.some(x=>norm(x)===norm(book.isbn)) : norm(v.title)===norm(book.title);
+                    if (exact) candidates.push({score:book.isbn?3:2, patch:{isbn:ids[0]||'',published:v.publishedDate||'',publisher:v.publisher||'',pages:v.pageCount||'',language:normalizeLanguage(v.language)||'',cover:v.imageLinks?.thumbnail?.replace('http:','https:').replace('&edge=curl','')||'',genre:(v.categories||[]).slice(0,6)}});
+                  }
+                  if (o.status==='fulfilled') for (const v of o.value.docs||[]) {
+                    const ids=v.isbn||[];
+                    const exact=book.isbn ? ids.some(x=>norm(x)===norm(book.isbn)) : norm(v.title)===norm(book.title);
+                    if (exact) candidates.push({score:book.isbn?3:1, patch:{isbn:ids[0]||'',published:v.first_publish_year?String(v.first_publish_year):'',publisher:(v.publisher||[])[0]||'',pages:v.number_of_pages_median||'',language:normalizeLanguage((v.language||[])[0])||'',cover:v.cover_i?'https://covers.openlibrary.org/b/id/'+v.cover_i+'-M.jpg':'',genre:(v.subject||[]).slice(0,6)}});
+                  }
+                  candidates.sort((a,b)=>b.score-a.score);
+                  const patch={};
+                  for (const c of candidates) for (const [k,v] of Object.entries(c.patch)) if (empty(patch[k]) && !empty(v)) patch[k]=v;
+                  return safePatch(book,patch);
+                }
+                function show() {
+                  const es = uiLanguage === 'es';
+                  const words = es ? {title:'Actualizar datos de la biblioteca', intro:'Busca en Google Books y Open Library datos bibliográficos vacíos. Los datos existentes nunca se sobrescriben.', filter:'Filtrar por título o autor', all:'Todos los campos faltantes', select:'Seleccionar todas las propuestas', close:'Cerrar', apply:'Aplicar campos seleccionados', none:'No se encontraron campos bibliográficos vacíos.', searching:'Buscando…', notSearched:'Aún no se ha buscado', noMatch:'No se encontraron datos coincidentes.', updated:'libros actualizados.', find:'Buscar datos', count:'libros con datos faltantes', missing:'Faltan:', checked:'libros revisados'} : {title:'Update library data', intro:'Search Google Books and Open Library for empty bibliographic fields. Existing values are never overwritten.', filter:'Filter by title or author', all:'All missing fields', select:'Select all proposals', close:'Close', apply:'Apply selected fields', none:'No missing bibliographic fields found.', searching:'Searching…', notSearched:'Not searched yet', noMatch:'No matching data found.', updated:'books updated.', find:'Find data', count:'books with missing fields', missing:'Missing:', checked:'books checked'};
+                  proposals=[];
+                  const rows=previewMissingFields();
+                  openModal(words.title, `<p class="muted">${words.intro}</p><div class="toolbar"><input id="maintenanceSearch" placeholder="${words.filter}"><select id="maintenanceField"><option value="">${words.all}</option>${fields.map(f=>`<option value="${f}">${f}</option>`).join('')}</select><button class="btn" id="maintenanceFind">${words.find}</button></div><div class="actions" style="justify-content:space-between"><label><input type="checkbox" id="maintenanceSelectAll" checked>${words.select}</label><span id="maintenanceStatus" class="muted">${rows.length} ${words.count}</span></div><div id="maintenanceRows" style="max-height:48vh;overflow:auto;margin-top:12px">${rows.map(b=>`<div class="panel" style="margin:8px 0;padding:12px"><label><input type="checkbox" class="maintenance-book" data-id="${esc(b.id)}" checked> <strong>${esc(b.title)}</strong> — ${esc(b.author)}</label><div class="muted">${words.missing} ${esc(b.missing.join(', '))}</div><div class="maintenance-fields" data-fields-for="${esc(b.id)}">${words.notSearched}</div></div>`).join('') || `<p class="empty">${words.none}</p>`}</div><div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn" id="maintenanceClose">${words.close}</button><button class="btn primary" id="maintenanceApply" disabled>${words.apply}</button></div>`);
+                  const rowsEl=$('maintenanceRows');
+                  const visible=()=>{const q=clean($('maintenanceSearch')?.value).toLowerCase(), f=$('maintenanceField')?.value||''; rowsEl.querySelectorAll('.panel').forEach(el=>{const txt=el.textContent.toLowerCase(); const fieldsText=el.querySelector('.muted')?.textContent||''; el.style.display=(!q||txt.includes(q))&&(!f||fieldsText.includes(f))?'':'none';});};
+                  $('maintenanceSearch').oninput=visible; $('maintenanceField').onchange=visible;
+                  $('maintenanceSelectAll').onchange=e=>rowsEl.querySelectorAll('.maintenance-book').forEach(c=>c.checked=e.target.checked);
+                  $('maintenanceClose').onclick=closeModal;
+                  $('maintenanceFind').onclick=async()=>{
+                    const btn=$('maintenanceFind'); btn.disabled=true; let done=0;
+                    const targets=rows.filter(b=>{const cb=rowsEl.querySelector(`.maintenance-book[data-id="${CSS.escape(b.id)}"]`);return cb && cb.closest('.panel').style.display!=='none';});
+                    for(const row of targets){
+                      const target=rowsEl.querySelector(`[data-fields-for="${CSS.escape(row.id)}"]`); target.textContent=words.searching;
+                      try{const book=books.find(x=>x.id===row.id);const patch=await lookup(book);proposals=proposals.filter(x=>x.id!==row.id);if(Object.keys(patch).length)proposals.push({id:row.id,patch});
+                        target.innerHTML=Object.keys(patch).length?Object.entries(patch).map(([k,v])=>`<label style="display:block;margin:4px 0"><input type="checkbox" class="maintenance-field-check" data-id="${esc(row.id)}" data-field="${esc(k)}" checked> <strong>${esc(k)}:</strong> ${esc(Array.isArray(v)?v.join(', '):String(v))}</label>`).join(''):`<span class="muted">${words.noMatch}</span>`;
+                      }catch(err){target.textContent='Lookup failed: '+err.message;} done++; $('maintenanceStatus').textContent=`${done}/${targets.length} ${words.checked}`;
+                    }
+                    $('maintenanceApply').disabled=!proposals.length; btn.disabled=false;
+                  };
+                  $('maintenanceApply').onclick=async()=>{
+                    const patches=[];
+                    for(const proposal of proposals){const bookCheck=rowsEl.querySelector(`.maintenance-book[data-id="${CSS.escape(proposal.id)}"]`);if(!bookCheck?.checked)continue;const patch={};for(const [k,v] of Object.entries(proposal.patch)){const cb=rowsEl.querySelector(`.maintenance-field-check[data-id="${CSS.escape(proposal.id)}"][data-field="${CSS.escape(k)}"]`);if(cb?.checked)patch[k]=v;}const book=books.find(x=>x.id===proposal.id);if(book)patches.push([book,safePatch(book,patch)]);}
+                    const snapshots=patches.map(([b])=>[b,{...b}]);let count=0;
+                    try{for(const [b,patch] of patches){Object.assign(b,patch);if(Object.keys(patch).length)count++;}await saveData();render();toast(`${count} ${words.updated}`);closeModal();}
+                    catch(err){for(const [b,old] of snapshots){Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,old);}toast('Could not save: '+err.message);}
+                  };
+                }
+                return Object.freeze({previewMissingFields, show});
               })();
               AppModules.register('libraryMaintenance', LibraryMaintenance);
 
@@ -3478,6 +3540,7 @@ function renderSearchResults() {
                   render();
                 });
                 $('completeGenresBtn') && ($('completeGenresBtn').onclick = completeMissingGenres);
+                $('updateLibraryBtn') && ($('updateLibraryBtn').onclick = () => LibraryMaintenance.show());
                 $('bookGrid') && $('bookGrid').addEventListener('click', e => {
                   const card = e.target.closest('[data-id]');
                   if (card) openBook(card.dataset.id);
