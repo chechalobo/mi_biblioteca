@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.13.3">
+    <meta name="application-version" content="1.13.4">
     <title>My Library</title>
     <style>
       :root {
@@ -489,12 +489,22 @@
   cursor: pointer;
   list-style: none;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--panel);
   color: var(--ink);
   border-radius: 9px;
   padding: 9px 13px;
   min-width: 145px;
   font-weight: 600;
+  position: relative;
+  padding-right: 30px;
+}
+
+.searchable-filter summary::after {
+  content: "▾";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .searchable-filter summary::-webkit-details-marker {
@@ -1416,9 +1426,9 @@
               <option value="Leído" data-i18n="statusRead">Read</option>
               <option value="Leyendo" data-i18n="statusReading">Reading</option>
               <option value="Pendiente" data-i18n="statusPending">Pending</option>
-            </select><select id="libraryLanguageFilter" aria-label="Filter by language">
+            </select><select id="libraryLanguageFilter" class="btn" aria-label="Filter by language">
               <option value="" data-i18n="allLanguages">All languages</option>
-            </select><select id="libraryCategoryFilter" aria-label="Filter by category">
+            </select><select id="libraryCategoryFilter" class="btn" aria-label="Filter by category">
               <option value="" data-i18n="allCategories">All categories</option>
             </select><div class="searchable-filter" id="libraryGenreDropdown">
   <details>
