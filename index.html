@@ -1734,6 +1734,25 @@
         <div class="side-spacer"></div>
         <div class="side-note">
 <div id="adminButtonContainer" style="display:none; margin-bottom:12px;">
+
+  <a href="https://console.cloud.google.com/auth/audience"
+     target="_blank"
+     rel="noopener noreferrer"
+     class="btn"
+     style="display:block; text-align:center; text-decoration:none; margin-bottom:6px;">
+    ⚙️ Administración de Google
+  </a>
+
+  <a href="https://github.com/chechalobo/mi_biblioteca"
+     target="_blank"
+     rel="noopener noreferrer"
+     class="btn"
+     style="display:block; text-align:center; text-decoration:none;">
+    🐙 Repositorio GitHub
+  </a>
+
+</div>
+<div id="adminButtonContainer" style="display:none; margin-bottom:12px;">
   <a href="https://console.cloud.google.com/auth/audience"
      target="_blank"
      rel="noopener noreferrer"
@@ -2691,6 +2710,14 @@
             if (!profile.ok) throw new Error(t('errUserInfoStatus', profile.status));
             const user = await profile.json();
             $('accountLabel').textContent = user.email || t('googleAccount');
+const adminContainer = $('adminButtonContainer');
+
+if (adminContainer) {
+  adminContainer.style.display =
+    (user.email || '').trim().toLowerCase() === 'chechalobo@gmail.com'
+      ? 'block'
+      : 'none';
+}
             $('loginView').classList.remove('hidden');
             $('appView').classList.add('hidden');
             setSync(t('connectingDrive'));
