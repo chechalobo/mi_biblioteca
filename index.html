@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.13.9">
+    <meta name="application-version" content="1.14.0">
     <title>My Library</title>
     <style>
       :root {
@@ -1458,7 +1458,13 @@
         border-color: #46534b;
       }
       :root[data-theme="dark"] .empty { border-color: var(--line); }
-      :root[data-theme="dark"] .modal { border-color: var(--line); }
+      :root[data-theme="dark"] .modal-wrap { background: rgba(0, 0, 0, .82); backdrop-filter: blur(3px); }
+      :root[data-theme="dark"] .modal {
+        background: #29312d;
+        border: 1px solid #65746a;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255,255,255,.035);
+      }
+      :root[data-theme="dark"] .modal-head { background: #29312d; }
       :root[data-theme="light"] .btn:not(.primary),
       :root[data-theme="light"] .searchable-filter summary {
         background: #fff;
@@ -1521,7 +1527,7 @@
       .bookshelf.list-mode .book-list-header,
       .bookshelf.list-mode .book {
         display: grid;
-        grid-template-columns: 64px minmax(210px, 2fr) minmax(92px, .7fr) minmax(92px, .7fr) minmax(145px, 1.05fr) minmax(180px, 1.3fr);
+        grid-template-columns: 64px minmax(210px, 2fr) minmax(82px, .6fr) minmax(92px, .7fr) minmax(125px, .9fr) minmax(180px, 1.25fr) minmax(180px, 1.25fr);
         align-items: center;
         gap: 8px 16px;
       }
@@ -1580,19 +1586,22 @@
       .bookshelf.list-mode .book .list-language { grid-column: 3; }
       .bookshelf.list-mode .book .list-status { grid-column: 4; }
       .bookshelf.list-mode .book .list-category { grid-column: 5; }
-      .bookshelf.list-mode .book .list-tags { grid-column: 6; }
+      .bookshelf.list-mode .book .list-genres { grid-column: 6; }
+      .bookshelf.list-mode .book .list-tags { grid-column: 7; }
       .bookshelf.list-mode .book .list-language,
       .bookshelf.list-mode .book .list-status,
       .bookshelf.list-mode .book .list-category,
+      .bookshelf.list-mode .book .list-genres,
       .bookshelf.list-mode .book .list-tags { min-width: 0; }
       .bookshelf.list-mode .book .list-category,
+      .bookshelf.list-mode .book .list-genres,
       .bookshelf.list-mode .book .list-tags {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 4px;
-        overflow: hidden;
-        max-height: 48px;
+        overflow: visible;
+        max-height: none;
       }
       .bookshelf.list-mode .book .list-language,
       .bookshelf.list-mode .book .list-status { font-size: 12px; }
@@ -1606,12 +1615,19 @@
         white-space: nowrap;
         vertical-align: middle;
       }
-      .bookshelf.list-mode .book .list-category .genre-badges { display: contents; }
       .bookshelf.list-mode .book .list-category .book-author { font-size: 11px; }
-      .bookshelf.list-mode .book .tag-overflow { font-weight: 800; }
       .bookshelf.list-mode .book .book-series,
       .bookshelf.list-mode .book .universe-badge,
       .bookshelf.list-mode .book .format-badge { display: none; }
+
+      /* Distinct badge palettes: category, genre and user tags */
+      .bookshelf.list-mode .book .category-chip { background: #dcefe4; color: #20583b; border: 1px solid #b7d9c4; }
+      .bookshelf.list-mode .book .genre-chip { background: #e8e0fb; color: #51358b; border: 1px solid #cfc0f2; }
+      .bookshelf.list-mode .book .user-tag-chip { background: #ffebc9; color: #80500c; border: 1px solid #f0d39d; }
+      :root[data-theme="dark"] .bookshelf.list-mode .book .category-chip { background: #244b36; color: #c5efd4; border-color: #397451; }
+      :root[data-theme="dark"] .bookshelf.list-mode .book .genre-chip { background: #443466; color: #e0d2ff; border-color: #685293; }
+      :root[data-theme="dark"] .bookshelf.list-mode .book .user-tag-chip { background: #5a411f; color: #ffe0a6; border-color: #88612c; }
+
       @media (max-width: 720px) {
         .mobile-filter-toggle {
           display: inline-flex;
@@ -1666,8 +1682,10 @@
         .bookshelf.list-mode .book .list-language,
         .bookshelf.list-mode .book .list-status,
         .bookshelf.list-mode .book .list-category,
+        .bookshelf.list-mode .book .list-genres,
         .bookshelf.list-mode .book .list-tags { display: contents; }
         .bookshelf.list-mode .book .list-category,
+        .bookshelf.list-mode .book .list-genres,
         .bookshelf.list-mode .book .list-tags { max-height: none; overflow: visible; }
         .bookshelf.list-mode .book .book-title { font-size: 14px; }
       }
@@ -3240,21 +3258,18 @@
             $('libraryListBtn')?.setAttribute('aria-pressed', String(libraryViewMode === 'list'));
             grid.innerHTML = filtered.length ? filtered.map(b => {
               const meta = extractLegacyMetadata(b);
-              const statusLabel = (I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status || t('unknownStatus');
+              const statusLabel = b.status ? ((I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status) : '';
               const bookTags = BookMetadata.list(b.tags);
-              const visibleTags = bookTags.slice(0, 3);
-              const hiddenTagCount = Math.max(0, bookTags.length - visibleTags.length);
               const category = BookMetadata.normalize(b).category;
               const genres = splitGenres(meta.genre);
-              const visibleGenres = genres.slice(0, Math.max(0, 2 - (category ? 1 : 0)));
-              const hiddenGenreCount = Math.max(0, genres.length - visibleGenres.length);
-              const categoryHtml = `${category ? `<span class="tag" title="${esc(category)}">${esc(category)}</span>` : ''}${visibleGenres.map(g => `<span class="genre-badge" title="${esc(g)}">${esc(g)}</span>`).join('')}${hiddenGenreCount ? `<span class="tag tag-overflow" title="${hiddenGenreCount} more categories">…</span>` : ''}`;
-              const tagsHtml = `${visibleTags.map(tag => `<span class="tag" title="${esc(tag)}">${esc(tag)}</span>`).join('')}${hiddenTagCount ? `<span class="tag tag-overflow" title="${hiddenTagCount} more tags">…</span>` : ''}`;
+              const categoryHtml = category ? `<span class="tag category-chip" title="${esc(category)}">${esc(category)}</span>` : '';
+              const genresHtml = genres.map(g => `<span class="genre-badge genre-chip" title="${esc(g)}">${esc(g)}</span>`).join('');
+              const tagsHtml = bookTags.map(tag => `<span class="tag user-tag-chip" title="${esc(tag)}">${esc(tag)}</span>`).join('');
               const aux = [meta.series, meta.universe, meta.format].filter(Boolean).join(' · ');
-              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-content"><div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div>${aux ? `<div class="book-aux" title="${esc(aux)}">${esc(aux)}</div>` : ''}</div><div class="list-fields"><div class="list-language" title="${esc(displayLanguage(b.language)||t('languageUnavailable'))}">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div><div class="list-status"><span class="tag" title="${esc(statusLabel)}">${esc(statusLabel)}</span></div><div class="list-category">${categoryHtml || '<span class="book-author">—</span>'}</div><div class="list-tags">${tagsHtml || '<span class="book-author">—</span>'}</div></div></article>`;
+              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-content"><div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div>${aux ? `<div class="book-aux" title="${esc(aux)}">${esc(aux)}</div>` : ''}</div><div class="list-fields"><div class="list-language" title="${esc(displayLanguage(b.language)||'')}">${esc(displayLanguage(b.language)||'')}</div><div class="list-status">${statusLabel ? `<span class="tag" title="${esc(statusLabel)}">${esc(statusLabel)}</span>` : ''}</div><div class="list-category">${categoryHtml}</div><div class="list-genres">${genresHtml}</div><div class="list-tags">${tagsHtml}</div></div></article>`;
             }).join('') : `<div class="empty" style="grid-column:1/-1"><strong>${books.length?esc(t('emptyResultsTitle')):esc(t('emptyLibraryTitle'))}</strong>${books.length?esc(t('emptyResultsSub')):esc(t('emptyLibrarySub'))}<br><button class="btn primary" style="margin-top:14px" onclick="document.getElementById('searchBooksBtn').click();document.getElementById('bookQuery').focus()">${esc(t('searchBooksCta'))}</button></div>`;
             if (filtered.length && libraryViewMode === 'list') {
-              grid.insertAdjacentHTML('afterbegin', `<div class="book-list-header"><span></span><span>${esc(t('lblTitle'))}</span><span>${esc(t('lblLanguage'))}</span><span>${esc(t('lblStatus'))}</span><span>${esc(t('lblCategory'))}</span><span>${esc(t('lblTags'))}</span></div>`);
+              grid.insertAdjacentHTML('afterbegin', `<div class="book-list-header"><span></span><span>${esc(t('lblTitle'))}</span><span>${esc(t('lblLanguage'))}</span><span>${esc(t('lblStatus'))}</span><span>${esc(t('lblCategory'))}</span><span>${esc(t('lblGenres'))}</span><span>${esc(t('lblTags'))}</span></div>`);
             }
             renderNotes();
           }
