@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.13.6">
+    <meta name="application-version" content="1.13.7">
     <title>My Library</title>
     <style>
       :root {
@@ -595,7 +595,7 @@
 
       .modal {
         background: var(--panel);
-        border: 1px solid var(--border);
+        border: 1px solid var(--line);
         border-radius: 16px;
         width: min(760px, 100%);
         max-height: 92dvh;
@@ -1385,6 +1385,134 @@
         color: var(--muted);
         opacity: 0.7;
       }
+
+      /* Final responsive and theme consistency pass */
+      .btn,
+      .searchable-filter summary,
+      .filter-row select,
+      .language-picker,
+      .genre-picker,
+      .search input,
+      .field input,
+      .field textarea,
+      .field select,
+      .searchable-filter-menu input {
+        transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
+      }
+
+      .library-toolbar > * { min-width: 0; }
+      .library-toolbar > .search { flex: 1 1 230px; }
+      .library-toolbar > select,
+      .library-toolbar > .searchable-filter { flex: 0 1 auto; }
+      .quote-manager-toolbar,
+      .quote-manager-pagination,
+      .quote-manager-back {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .quote-manager-back { justify-content: flex-end; }
+      .quote-manager-item { min-width: 0; }
+      .quote-manager-item .quote { overflow-wrap: anywhere; }
+
+      :root[data-theme="dark"] .btn:not(.primary),
+      :root[data-theme="dark"] .search input,
+      :root[data-theme="dark"] .field input,
+      :root[data-theme="dark"] .field textarea,
+      :root[data-theme="dark"] .field select,
+      :root[data-theme="dark"] .filter-row select,
+      :root[data-theme="dark"] .language-picker,
+      :root[data-theme="dark"] .genre-picker,
+      :root[data-theme="dark"] .genre-search,
+      :root[data-theme="dark"] .genre-custom input,
+      :root[data-theme="dark"] .searchable-filter-menu input {
+        background: var(--panel);
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      :root[data-theme="dark"] .searchable-filter-option { color: var(--ink); }
+      :root[data-theme="dark"] .searchable-filter-option:hover { background: var(--soft); }
+      :root[data-theme="dark"] .result {
+        background: var(--panel);
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      :root[data-theme="dark"] .result-genre,
+      :root[data-theme="dark"] .result-series strong,
+      :root[data-theme="dark"] .book-series strong { color: var(--muted); }
+      :root[data-theme="dark"] .genre-badge,
+      :root[data-theme="dark"] .genre-tag {
+        background: #344238;
+        color: #d7e6dc;
+        border-color: #4a5b50;
+      }
+      :root[data-theme="dark"] .universe-badge,
+      :root[data-theme="dark"] .format-badge,
+      :root[data-theme="dark"] .topic-badge,
+      :root[data-theme="dark"] .series-badge {
+        background: #303936;
+        color: #d5ded8;
+        border-color: #46534b;
+      }
+      :root[data-theme="dark"] .empty { border-color: var(--line); }
+      :root[data-theme="dark"] .modal { border-color: var(--line); }
+      :root[data-theme="light"] .btn:not(.primary),
+      :root[data-theme="light"] .searchable-filter summary {
+        background: #fff;
+        color: var(--ink);
+      }
+
+      @media (max-width: 720px) {
+        .main { padding: 20px 14px calc(88px + env(safe-area-inset-bottom)); }
+        .top {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 14px;
+          margin-bottom: 22px;
+        }
+        .top .actions {
+          display: flex;
+          justify-content: flex-start;
+          align-items: center;
+          gap: 7px;
+          width: 100%;
+        }
+        .top .actions .status { flex: 1 1 100%; max-width: none; }
+        .top .actions .btn,
+        .top .actions select { flex: 1 1 auto; }
+        .library-toolbar { align-items: stretch; gap: 8px; }
+        .library-toolbar > .search { flex: 1 1 100%; }
+        .library-toolbar > select,
+        .library-toolbar > .searchable-filter { flex: 1 1 calc(50% - 8px); }
+        .searchable-filter summary { min-width: 0; width: 100%; }
+        .searchable-filter-menu { width: min(280px, calc(100vw - 32px)); max-height: min(55vh, 320px); }
+        .view-toggle { flex: 1 1 auto; }
+        .view-toggle .btn { flex: 1 1 0; }
+        #updateLibraryBtn { flex: 1 1 100%; }
+        .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+        .results { grid-template-columns: 1fr; }
+        .results.list-mode .result { grid-template-columns: 44px minmax(0, 1fr); }
+        .results.list-mode .result .btn { grid-column: 2; grid-row: 2; justify-self: start; }
+        .detail-layout { grid-template-columns: 82px minmax(0, 1fr); gap: 12px; }
+        .modal-wrap { padding: 8px; align-items: end; }
+        .modal { width: 100%; max-height: 94dvh; padding: 16px; border-radius: 16px 16px 10px 10px; }
+        .modal-head { top: -16px; }
+        .fields { grid-template-columns: 1fr; }
+        .field.full { grid-column: auto; }
+        .mobile-nav { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+      }
+      @media (max-width: 380px) {
+        .top .actions { flex-wrap: wrap; }
+        .top .actions .status { flex-basis: 100%; }
+        .top .actions .btn, .top .actions select { flex-basis: calc(50% - 8px); }
+        .library-toolbar > select,
+        .library-toolbar > .searchable-filter { flex-basis: 100%; }
+        .grid { gap: 14px 10px; }
+      }
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -1493,7 +1621,7 @@
       </div>
     </div>
     <div id="coverModalWrap" class="modal-wrap hidden" style="z-index:20;background:rgba(0,0,0,.78)">
-      <div class="modal" style="background:var(--panel);border:1px solid var(--border);max-width:900px">
+      <div class="modal" style="background:var(--panel);border:1px solid var(--line);max-width:900px">
         <div class="modal-head">
           <h2 id="coverModalTitle">Editar portada</h2><button class="x" id="closeCoverModal" aria-label="Close">×</button>
         </div>
@@ -1568,7 +1696,7 @@
     <script>
       // Independent version stamp; remains visible if the main app script fails.
       (() => {
-        const version = (document.querySelector('meta[name="application-version"]')?.content || '1.12.1').trim();
+        const version = (document.querySelector('meta[name="application-version"]')?.content || '1.13.7').trim();
         const paint = () => {
           const login = document.getElementById('loginVersion');
           const side = document.getElementById('sideVersionLabel');
@@ -1584,7 +1712,7 @@
     <script>
       (() => {
           'use strict';
-          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.12.1').trim();
+          const APP_VERSION = (document.querySelector('meta[name="application-version"]')?.content || '1.13.7').trim();
           const $ = id => document.getElementById(id);
           // MODULE REGISTRY: register future self-contained modules here.
           const AppModules = (() => {
@@ -2458,7 +2586,7 @@
             $('coverModalContent').innerHTML = `
     <div class="field"><label>${esc(t('coverUrlLabel'))}</label><input id="manualCoverUrl" type="url" placeholder="https://..."><div id="manualCoverPreview" style="margin-top:10px"></div><button type="button" class="btn primary" id="applyManualCover">
         ${esc(t('coverApplyUrl'))}
-      </button></div><hr style="margin:18px 0;border-color:var(--border)"><h3>${esc(t('coverSearchResultsTitle'))}</h3><p class="muted">${esc(t('searching'))}</p><div id="coverSearchResults" class="search-results"
+      </button></div><hr style="margin:18px 0;border-color:var(--line)"><h3>${esc(t('coverSearchResultsTitle'))}</h3><p class="muted">${esc(t('searching'))}</p><div id="coverSearchResults" class="search-results"
          style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;max-height:45vh;overflow-y:auto;padding:6px"></div>
   `;
             $('coverModalWrap').classList.remove('hidden');
@@ -3213,74 +3341,120 @@ ${b.tags ? `<div class="meta-badges">${(Array.isArray(b.tags) ? b.tags : String(
                 const q = item.quote;
                 return !query || [q.text, q.page, q.comment].join(' ').toLocaleLowerCase().includes(query);
               });
-              const pageSize = 10,
-                totalPages = Math.max(1, Math.ceil(all.length / pageSize));
+              const pageSize = 10;
+              const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
               quoteManagerPage = Math.min(quoteManagerPage, totalPages);
               const start = (quoteManagerPage - 1) * pageSize;
               const visible = all.slice(start, start + pageSize);
+              const quoteCards = visible.map(item => {
+                const q = item.quote;
+                return `<div class="panel quote-manager-item" style="padding:12px;margin:10px 0">
+                  <div class="quote">“${esc(q.text)}”</div>
+                  <small>${q.page ? `${esc(t('pageLabel'))} ${esc(q.page)}` : ''} ${q.comment ? '· ' + esc(q.comment) : ''}</small>
+                  <div class="actions" style="margin-top:10px">
+                    <button type="button" class="btn" data-edit-quote="${item.index}">${esc(t('editQuoteBtn'))}</button>
+                    <button type="button" class="btn" data-delete-quote="${item.index}" style="color:var(--danger)">${esc(t('deleteQuoteBtn'))}</button>
+                  </div>
+                </div>`;
+              }).join('') || `<div class="empty">${esc(t('noMatchingQuotes'))}</div>`;
+
               openModal(t('quotesManagerTitle', book.title), `
-              <div class="field"><label>${esc(t('quoteSearchLabel'))}</label><input id="quoteManagerSearch" placeholder="${esc(t('quoteSearchPlaceholder'))}" value="${esc(quoteManagerSearch)}"></div><div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0;gap:8px;flex-wrap:wrap"><span class="book-author">${esc(t('quotesCount', all.length))}</span><button type="button" class="btn primary" id="addManagedQuote">${esc(t('addQuoteBtn'))}</button></div><div id="managedQuotesList">${visible.map(item => { const q = item.quote; return `<div class="panel" style="padding:12px;margin:10px 0"><div class="quote">“${esc(q.text)}”</div><small>${q.page?`${esc(t('pageLabel'))} ${esc(q.page)}`:''} ${q.comment?'· '+esc(q.comment):''}</small><div class="actions" style="margin-top:10px"><button type="button" class="btn" data-edit-quote="${item.index}">${esc(t('editQuoteBtn'))}</button><button type="button" class="btn" data-delete-quote="${item.index}" style="color:var(--danger)">${esc(t('deleteQuoteBtn'))}</button></div></div>`; }).join('') || ` < div class = "empty" > ${
-                  esc(t('noMatchingQuotes'))
-                } < /div>`}</div > < div class = "actions"
-                style = "justify-content:space-between;margin-top:16px" > < button type = "button"
-                class = "btn"
-                id = "quotePrev"
-                ${
-                  quoteManagerPage <= 1 ? 'disabled' : ''
-                } > ${
-                  esc(t('prevBtn'))
-                } < /button><span class="book-author">${esc(t('pageOf', quoteManagerPage, totalPages))}</span > < button type = "button"
-                class = "btn"
-                id = "quoteNext"
-                ${
-                  quoteManagerPage >= totalPages ? 'disabled' : ''
-                } > ${
-                  esc(t('nextBtn'))
-                } < /button></div > < div class = "actions"
-                style = "justify-content:flex-end;margin-top:14px" > < button type = "button"
-                class = "btn"
-                id = "backToBook" > ${
-                  esc(t('backToBookBtn'))
-                } < /button></div > `);
-            $('quoteManagerSearch').oninput = e => { quoteManagerSearch = e.target.value; quoteManagerPage = 1; draw(); const input = $('quoteManagerSearch'); input.focus(); input.setSelectionRange(input.value.length, input.value.length); };
-            $('quotePrev').onclick = () => { quoteManagerPage--; draw(); };
-            $('quoteNext').onclick = () => { quoteManagerPage++; draw(); };
-            $('backToBook').onclick = () => bookForm(book);
-            $('addManagedQuote').onclick = () => editManagedQuote(book, null, draw);
-            document.querySelectorAll('[data-edit-quote]').forEach(button => { button.onclick = () => editManagedQuote(book, Number(button.dataset.editQuote), draw); });
-            document.querySelectorAll('[data-delete-quote]').forEach(button => {
-              button.onclick = async () => {
-                const index = Number(button.dataset.deleteQuote);
-                if (!confirm(t('confirmDeleteQuote'))) return;
-                const previous = book.quotes.slice(); book.quotes.splice(index, 1);
-                try { await saveData(); toast(t('toastQuoteDeleted')); draw(); } catch (err) { book.quotes = previous; toast(err.message); }
+                <div class="field">
+                  <label>${esc(t('quoteSearchLabel'))}</label>
+                  <input id="quoteManagerSearch" placeholder="${esc(t('quoteSearchPlaceholder'))}" value="${esc(quoteManagerSearch)}">
+                </div>
+                <div class="quote-manager-toolbar">
+                  <span class="book-author">${esc(t('quotesCount', all.length))}</span>
+                  <button type="button" class="btn primary" id="addManagedQuote">${esc(t('addQuoteBtn'))}</button>
+                </div>
+                <div id="managedQuotesList">${quoteCards}</div>
+                <div class="actions quote-manager-pagination">
+                  <button type="button" class="btn" id="quotePrev" ${quoteManagerPage <= 1 ? 'disabled' : ''}>${esc(t('prevBtn'))}</button>
+                  <span class="book-author">${esc(t('pageOf', quoteManagerPage, totalPages))}</span>
+                  <button type="button" class="btn" id="quoteNext" ${quoteManagerPage >= totalPages ? 'disabled' : ''}>${esc(t('nextBtn'))}</button>
+                </div>
+                <div class="actions quote-manager-back"><button type="button" class="btn" id="backToBook">${esc(t('backToBookBtn'))}</button></div>
+              `);
+              $('quoteManagerSearch').oninput = e => {
+                quoteManagerSearch = e.target.value;
+                quoteManagerPage = 1;
+                draw();
+                const input = $('quoteManagerSearch');
+                input.focus();
+                input.setSelectionRange(input.value.length, input.value.length);
               };
-            });
+              $('quotePrev').onclick = () => { quoteManagerPage--; draw(); };
+              $('quoteNext').onclick = () => { quoteManagerPage++; draw(); };
+              $('backToBook').onclick = () => bookForm(book);
+              $('addManagedQuote').onclick = () => editManagedQuote(book, null, draw);
+              document.querySelectorAll('[data-edit-quote]').forEach(button => {
+                button.onclick = () => editManagedQuote(book, Number(button.dataset.editQuote), draw);
+              });
+              document.querySelectorAll('[data-delete-quote]').forEach(button => {
+                button.onclick = async () => {
+                  const index = Number(button.dataset.deleteQuote);
+                  if (!confirm(t('confirmDeleteQuote'))) return;
+                  const previous = book.quotes.slice();
+                  book.quotes.splice(index, 1);
+                  try {
+                    await saveData();
+                    toast(t('toastQuoteDeleted'));
+                    draw();
+                  } catch (err) {
+                    book.quotes = previous;
+                    toast(err.message);
+                  }
+                };
+              });
+            }
+            draw();
           }
-          draw();
-        }
         function editManagedQuote(book, index, refresh) {
-          const editing = index !== null; const original = editing ? book.quotes[index] : {};
-          openModal(editing ? t('quoteEditTitle') : t('quoteAddTitle'), ` < form id = "managedQuoteForm" > < div class = "field" > < label > ${
-                  esc(t('quoteTextLabel'))
-                } < /label><textarea name="text" required placeholder="${esc(t('quoteTextPlaceholder'))}">${esc(original.text||'')}</textarea > < /div><div class="fields" style="margin-top:12px"><div class="field"><label>${esc(t('quotePageLabel'))}</label > < input name = "page"
-                value = "${esc(original.page||'')}"
-                placeholder = "${esc(t('quotePagePlaceholder'))}" > < /div><div class="field"><label>${esc(t('quoteCommentLabel'))}</label > < input name = "comment"
-                value = "${esc(original.comment||'')}"
-                placeholder = "${esc(t('quoteCommentPlaceholder'))}" > < /div></div > < div class = "actions"
-                style = "justify-content:flex-end;margin-top:18px" > < button type = "button"
-                class = "btn"
-                id = "cancelManagedQuote" > ${
-                  esc(t('cancelBtn'))
-                } < /button><button type="submit" class="btn primary">${esc(t('saveQuoteBtn'))}</button > < /div></form > `);
+          const editing = index !== null;
+          const original = editing ? book.quotes[index] : {};
+          openModal(editing ? t('quoteEditTitle') : t('quoteAddTitle'), `
+            <form id="managedQuoteForm">
+              <div class="field">
+                <label>${esc(t('quoteTextLabel'))}</label>
+                <textarea name="text" required placeholder="${esc(t('quoteTextPlaceholder'))}">${esc(original.text || '')}</textarea>
+              </div>
+              <div class="fields" style="margin-top:12px">
+                <div class="field">
+                  <label>${esc(t('quotePageLabel'))}</label>
+                  <input name="page" value="${esc(original.page || '')}" placeholder="${esc(t('quotePagePlaceholder'))}">
+                </div>
+                <div class="field">
+                  <label>${esc(t('quoteCommentLabel'))}</label>
+                  <input name="comment" value="${esc(original.comment || '')}" placeholder="${esc(t('quoteCommentPlaceholder'))}">
+                </div>
+              </div>
+              <div class="actions" style="justify-content:flex-end;margin-top:18px">
+                <button type="button" class="btn" id="cancelManagedQuote">${esc(t('cancelBtn'))}</button>
+                <button type="submit" class="btn primary">${esc(t('saveQuoteBtn'))}</button>
+              </div>
+            </form>
+          `);
           $('cancelManagedQuote').onclick = refresh;
           $('managedQuoteForm').onsubmit = async e => {
             e.preventDefault();
-            const form = new FormData(e.target); const text = form.get('text').trim(); if (!text) return;
-            const previous = book.quotes.slice(); const now = new Date().toISOString();
-            if (editing) book.quotes[index] = { ...original, text, page: form.get('page').trim(), comment: form.get('comment').trim(), updatedAt: now };
-            else book.quotes.push({ text, page: form.get('page').trim(), comment: form.get('comment').trim(), createdAt: now, updatedAt: now });
-            try { await saveData(); toast(editing ? t('toastQuoteUpdated') : t('toastQuoteAdded')); refresh(); } catch (err) { book.quotes = previous; toast(err.message); }
+            const form = new FormData(e.target);
+            const text = form.get('text').trim();
+            if (!text) return;
+            const previous = book.quotes.slice();
+            const now = new Date().toISOString();
+            if (editing) {
+              book.quotes[index] = { ...original, text, page: form.get('page').trim(), comment: form.get('comment').trim(), updatedAt: now };
+            } else {
+              book.quotes.push({ text, page: form.get('page').trim(), comment: form.get('comment').trim(), createdAt: now, updatedAt: now });
+            }
+            try {
+              await saveData();
+              toast(editing ? t('toastQuoteUpdated') : t('toastQuoteAdded'));
+              refresh();
+            } catch (err) {
+              book.quotes = previous;
+              toast(err.message);
+            }
           };
         }
 
@@ -3309,41 +3483,24 @@ function renderSearchResults() {
     );
 
   container.innerHTML = shown.length
-    ? shown.map(b => ` < article class = "result" > ${
-                  b.cover ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" onerror="this.style.display='none'">` : '<div class="result-cover">▤</div>'
-                } < div class = "result-info" > < div class = "result-title"
-                title = "${esc(b.title)}" > ${
-                  esc(b.title)
-                } < /div><div class="result-meta" title="${esc(b.author)}">${esc(b.author || t('unknownAuthor'))}</div > < div class = "result-meta"
-                title = "${esc(b.language || t('languageUnavailable'))}" > ${
-                  esc(b.language || t('languageUnavailable'))
-                }·
-                ${
-                  esc(b.year || t('yearUnknown'))
-                } < /div>
-                ${
-                  b._meta.series ? `<div class="result-series"><span class="series-badge">${esc(t('seriesBadge', b._meta.series))}</span></div>` : ''
-                }
-                ${
-                  splitGenres(b._meta.genre).length ? `<div class="result-genres">${splitGenres(b._meta.genre).map(g => `<span class="genre-badge">${esc(g)}</span>`).join('')}</div>` : `<div class="result-meta">${esc(t('genreUnavailable'))}</div>`
-                }
-                ${
-                  b._meta.universe ? `<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', b._meta.universe))}</span></div>` : ''
-                }
-                ${
-                  b._meta.format ? `<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', b._meta.format))}</span></div>` : ''
-                }
-                ${
-                  b._meta.audience ? `<div class="meta-badges"><span class="topic-badge">${esc(t('audienceBadge', b._meta.audience))}</span></div>` : ''
-                }
-                ${
-                  b._meta.topics.length ? `<div class="meta-badges">${b._meta.topics.slice(0, 4).map(topic => `<span class="topic-badge">${esc(topic)}</span>`).join('')}</div>` : ''
-                } < /div><button class="btn primary" data-result="${b._index}">${esc(t('addBtnShort'))}</button > < /article>
-                `).join('')
-    : ` < div class = "empty"
-                style = "grid-column:1/-1" > ${
-                  esc(t('noFilterResults'))
-                } < /div>`;
+    ? shown.map(b => `
+      <article class="result">
+        ${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(t('resultCoverAlt', b.title))}" loading="lazy" onerror="this.style.display='none'">` : '<div class="result-cover">▤</div>'}
+        <div class="result-info">
+          <div class="result-title" title="${esc(b.title)}">${esc(b.title)}</div>
+          <div class="result-meta" title="${esc(b.author)}">${esc(b.author || t('unknownAuthor'))}</div>
+          <div class="result-meta" title="${esc(b.language || t('languageUnavailable'))}">${esc(b.language || t('languageUnavailable'))} · ${esc(b.year || t('yearUnknown'))}</div>
+          ${b._meta.series ? `<div class="result-series"><span class="series-badge">${esc(t('seriesBadge', b._meta.series))}</span></div>` : ''}
+          ${splitGenres(b._meta.genre).length ? `<div class="result-genres">${splitGenres(b._meta.genre).map(g => `<span class="genre-badge">${esc(g)}</span>`).join('')}</div>` : `<div class="result-meta">${esc(t('genreUnavailable'))}</div>`}
+          ${b._meta.universe ? `<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', b._meta.universe))}</span></div>` : ''}
+          ${b._meta.format ? `<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', b._meta.format))}</span></div>` : ''}
+          ${b._meta.audience ? `<div class="meta-badges"><span class="topic-badge">${esc(t('audienceBadge', b._meta.audience))}</span></div>` : ''}
+          ${b._meta.topics.length ? `<div class="meta-badges">${b._meta.topics.slice(0, 4).map(topic => `<span class="topic-badge">${esc(topic)}</span>`).join('')}</div>` : ''}
+        </div>
+        <button class="btn primary" data-result="${b._index}">${esc(t('addBtnShort'))}</button>
+      </article>
+    `).join('')
+    : `<div class="empty" style="grid-column:1/-1">${esc(t('noFilterResults'))}</div>`;
                 container.querySelectorAll('[data-result]').forEach(btn => {
                   btn.onclick = async () => {
                     const b = searchResultsData[Number(btn.dataset.result)];
