@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.13.7">
+    <meta name="application-version" content="1.13.8">
     <title>My Library</title>
     <style>
       :root {
@@ -1513,6 +1513,121 @@
         .library-toolbar > .searchable-filter { flex-basis: 100%; }
         .grid { gap: 14px 10px; }
       }
+    
+      /* Library layout refinements - version 1.13.8 */
+      .main { max-width: none; }
+      .mobile-filter-toggle { display: none; }
+      .library-filter-controls { display: contents; }
+      .bookshelf.list-mode .book {
+        display: grid;
+        grid-template-columns: 88px minmax(260px, 1.35fr) minmax(240px, 1fr);
+        align-items: center;
+        gap: 8px 22px;
+        padding: 12px 18px;
+        min-height: 112px;
+      }
+      .bookshelf.list-mode .book .cover,
+      .bookshelf.list-mode .book .cover-empty {
+        grid-column: 1;
+        grid-row: 1;
+        width: 76px;
+        height: 108px;
+        aspect-ratio: auto;
+        object-fit: cover;
+      }
+      .bookshelf.list-mode .book .book-content {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .bookshelf.list-mode .book .book-title {
+        margin: 0;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        font-size: 15px;
+        line-height: 1.35;
+      }
+      .bookshelf.list-mode .book .book-author,
+      .bookshelf.list-mode .book .book-language {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .bookshelf.list-mode .book .book-meta {
+        grid-column: 3;
+        grid-row: 1;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        align-content: center;
+        gap: 5px;
+      }
+      .bookshelf.list-mode .book .book-meta .meta-badges,
+      .bookshelf.list-mode .book .book-meta .genre-badges {
+        display: contents;
+      }
+      .bookshelf.list-mode .book .book-meta .tag,
+      .bookshelf.list-mode .book .book-meta .genre-badge,
+      .bookshelf.list-mode .book .book-meta .series-badge,
+      .bookshelf.list-mode .book .book-meta .universe-badge,
+      .bookshelf.list-mode .book .book-meta .format-badge {
+        margin: 0;
+      }
+      .tag-overflow { font-weight: 700; opacity: .85; }
+      @media (min-width: 721px) {
+        .bookshelf.list-mode .book { grid-template-columns: 88px minmax(280px, 1.4fr) minmax(260px, 1fr); }
+      }
+      @media (max-width: 720px) {
+        .mobile-filter-toggle {
+          display: inline-flex;
+          flex: 1 1 100%;
+          justify-content: center;
+        }
+        .library-filter-controls {
+          display: none;
+          width: 100%;
+          flex: 1 1 100%;
+        }
+        .library-filter-controls.is-expanded {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .library-filter-controls > select,
+        .library-filter-controls > .searchable-filter {
+          flex: 1 1 calc(50% - 8px);
+          min-width: 0;
+        }
+        .bookshelf.list-mode .book {
+          grid-template-columns: 58px minmax(0, 1fr);
+          gap: 5px 12px;
+          padding: 10px;
+          min-height: 0;
+        }
+        .bookshelf.list-mode .book .cover,
+        .bookshelf.list-mode .book .cover-empty {
+          grid-column: 1;
+          grid-row: 1 / span 2;
+          width: 54px;
+          height: 78px;
+        }
+        .bookshelf.list-mode .book .book-content {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .bookshelf.list-mode .book .book-meta {
+          grid-column: 2;
+          grid-row: 2;
+          align-content: flex-start;
+        }
+        .bookshelf.list-mode .book .book-title { font-size: 14px; }
+      }
+
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -1550,7 +1665,7 @@
         </div>
         <section id="libraryPage">
           <div class="toolbar library-toolbar">
-            <div class="search"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"></div><select id="statusFilter" class="btn">
+            <div class="search"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"></div><button type="button" class="btn mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="libraryFilterControls"><span data-i18n="toggleFilters">☷ Filters</span></button><div class="library-filter-controls" id="libraryFilterControls"><select id="statusFilter" class="btn">
               <option value="" data-i18n="allStatuses">All statuses</option>
               <option value="Leído" data-i18n="statusRead">Read</option>
               <option value="Leyendo" data-i18n="statusReading">Reading</option>
@@ -1575,6 +1690,7 @@
                   <div id="libraryTagOptions"></div>
                 </div>
               </details>
+            </div>
             </div>
             <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
           </div>
@@ -1853,6 +1969,7 @@
               allGenres: 'All genres',
               allCategories: 'All categories',
               allTags: 'All tags',
+              toggleFilters: '☷ Filters',
               viewGrid: '▦ Grid',
               viewList: '☷ List',
               viewGridTitle: 'Grid view',
@@ -2070,6 +2187,7 @@
               allGenres: 'Todos los géneros',
               allCategories: 'Todas las categorías',
               allTags: 'Todas las etiquetas',
+              toggleFilters: '☷ Filtros',
               viewGrid: '▦ Cuadrícula',
               viewList: '☷ Lista',
               viewGridTitle: 'Vista cuadrícula',
@@ -3079,8 +3197,10 @@
             grid.innerHTML = filtered.length ? filtered.map(b => {
               const meta = extractLegacyMetadata(b);
               const statusLabel = (I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status || t('unknownStatus');
-              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div>${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${BookMetadata.normalize(b).category?`<div class="meta-badges"><span class="tag">${esc(BookMetadata.normalize(b).category)}</span></div>`:''}${genreBadges(meta.genre)}
-${b.tags ? `<div class="meta-badges">${(Array.isArray(b.tags) ? b.tags : String(b.tags).split(',')).map(tag => tag.trim()).filter(Boolean).map(tag => `<span class="tag">${esc(tag)}</span>`).join('')}</div>` : ''}${meta.universe?`<div class="meta-badges"><span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span></div>`:''}${meta.format?`<div class="meta-badges"><span class="format-badge">${esc(t('formatBadge', meta.format))}</span></div>`:''}</article>`;
+              const bookTags = BookMetadata.list(b.tags);
+              const visibleTags = bookTags.slice(0, 3);
+              const hiddenTagCount = Math.max(0, bookTags.length - visibleTags.length);
+              return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-content"><div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div><div class="book-language">${esc(displayLanguage(b.language)||t('languageUnavailable'))}</div></div><div class="book-meta">${meta.series?`<div class="book-series"><span class="series-badge" title="${esc(meta.series)}">${esc(t('seriesBadge', meta.series))}</span></div>`:''}<span class="tag">${esc(statusLabel)}</span>${BookMetadata.normalize(b).category?`<span class="tag">${esc(BookMetadata.normalize(b).category)}</span>`:''}${genreBadges(meta.genre)}${visibleTags.length ? `<div class="meta-badges">${visibleTags.map(tag => `<span class="tag">${esc(tag)}</span>`).join('')}${hiddenTagCount ? `<span class="tag tag-overflow" title="${hiddenTagCount} more tags">+${hiddenTagCount}</span>` : ''}</div>` : ''}${meta.universe?`<span class="universe-badge">${esc(t('universeBadge', meta.universe))}</span>`:''}${meta.format?`<span class="format-badge">${esc(t('formatBadge', meta.format))}</span>`:''}</div></article>`;
             }).join('') : `<div class="empty" style="grid-column:1/-1"><strong>${books.length?esc(t('emptyResultsTitle')):esc(t('emptyLibraryTitle'))}</strong>${books.length?esc(t('emptyResultsSub')):esc(t('emptyLibrarySub'))}<br><button class="btn primary" style="margin-top:14px" onclick="document.getElementById('searchBooksBtn').click();document.getElementById('bookQuery').focus()">${esc(t('searchBooksCta'))}</button></div>`;
             renderNotes();
           }
@@ -4029,6 +4149,13 @@ function renderSearchResults() {
                 });
                 $('notesSearch') && ($('notesSearch').oninput = renderNotes);
                 $('libraryFilter') && ($('libraryFilter').oninput = render);
+                $('mobileFilterToggle') && ($('mobileFilterToggle').onclick = () => {
+                  const controls = $('libraryFilterControls');
+                  const toggle = $('mobileFilterToggle');
+                  if (!controls || !toggle) return;
+                  const expanded = controls.classList.toggle('is-expanded');
+                  toggle.setAttribute('aria-expanded', String(expanded));
+                });
                 $('statusFilter') && ($('statusFilter').onchange = render);
                 $('libraryLanguageFilter') && ($('libraryLanguageFilter').onchange = render);
                 $('libraryCategoryFilter') && ($('libraryCategoryFilter').onchange = render);
