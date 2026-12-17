@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.5">
+    <meta name="application-version" content="1.14.6">
     <title>My Library</title>
     <style>
       :root {
@@ -1729,6 +1729,7 @@
       .mobile-utility-menu > summary { display: none; list-style: none; cursor: pointer; }
       .mobile-utility-menu > summary::-webkit-details-marker { display: none; }
       .mobile-utility-panel { display: contents; }
+      .mobile-account-section { display: none; }
       @media (max-width: 720px) {
         .top { flex-direction: row !important; align-items: flex-start !important; justify-content: space-between; gap: 8px !important; }
         .top > div:first-child { min-width: 0; }
@@ -1749,6 +1750,14 @@
         .library-filter-controls { grid-column: 1 / -1; }
         .library-toolbar > .view-toggle { grid-column: 1 / -1; }
         .library-result-count { margin: 0 0 10px; }
+        .mobile-utility-panel { max-height: min(78vh, 620px); overflow-y: auto; }
+        .mobile-account-section { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; display: flex; flex-direction: column; gap: 7px; text-align: left; }
+        .mobile-account-section p { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+        .mobile-account-section #mobileAccountLabel { color: var(--ink); font-weight: 600; }
+        .mobile-account-section .status { padding: 2px 0; }
+        .mobile-account-section #mobileAdminButtonContainer { display: flex; flex-direction: column; gap: 6px; }
+        .mobile-admin-link { display: block; text-align: center; text-decoration: none; }
+        .mobile-version-label { text-align: center; padding-top: 4px; }
       }
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1809,6 +1818,17 @@
                 <span id="syncStatus" class="status"><i class="dot"></i><span data-i18n="notSynced">Not synced</span></span>
                 <button class="btn" id="syncBtn" data-i18n="syncBtn">↻ Sync</button>
                 <button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
+                <div class="mobile-account-section" aria-label="Account and administration">
+                  <div id="mobileAdminButtonContainer" style="display:none;">
+                    <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener noreferrer" class="btn mobile-admin-link">⚙️ Administración de Google</a>
+                    <a href="https://github.com/chechalobo/mi_biblioteca" target="_blank" rel="noopener noreferrer" class="btn mobile-admin-link">🐙 Repositorio GitHub</a>
+                  </div>
+                  <div id="mobileDriveStatus" class="status"><i class="dot"></i><span data-i18n="connectingDrive">Connecting to Drive…</span></div>
+                  <p id="mobileAccountLabel" data-i18n="googleAccount">Google account</p>
+                  <p id="mobileDriveNote" data-i18n="driveNote">Your library is stored in your own Google Drive.</p>
+                  <button class="btn" id="mobileLogoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
+                  <p class="mobile-version-label" id="mobileSideVersionLabel"></p>
+                </div>
               </div>
             </details>
           </div>
@@ -1972,8 +1992,10 @@
         const paint = () => {
           const login = document.getElementById('loginVersion');
           const side = document.getElementById('sideVersionLabel');
+          const mobileSide = document.getElementById('mobileSideVersionLabel');
           if (login) login.textContent = 'Version ' + version;
           if (side) side.textContent = 'Version ' + version;
+          if (mobileSide) mobileSide.textContent = 'My Library · v' + version;
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint, {
           once: true
@@ -2598,6 +2620,8 @@
             if (loginVersion) loginVersion.textContent = t('loginVersionLabel');
             const sideVersion = $('sideVersionLabel');
             if (sideVersion) sideVersion.textContent = t('sideVersionLabel');
+            const mobileSideVersion = $('mobileSideVersionLabel');
+            if (mobileSideVersion) mobileSideVersion.textContent = t('sideVersionLabel');
             applyUiTheme();
             if (accessToken && $('appView') && !$('appView').classList.contains('hidden')) {
               if (typeof render === 'function') render();
@@ -2637,8 +2661,11 @@
             const failed = /error|falló|no se pudo|failed/i.test(msg);
             const ss = $('syncStatus');
             if (ss) ss.innerHTML = `<i class="dot ${ok?'ok':''}"></i>${esc(msg)}`;
+            const driveStatusMarkup = `<i class="dot ${ok?'ok':''}"></i>${ok ? t('driveConnected') : failed ? t('toastDriveError') : t('connectingDrive')}`;
             const ds = $('driveStatus');
-            if (ds) ds.innerHTML = `<i class="dot ${ok?'ok':''}"></i>${ok ? t('driveConnected') : failed ? t('toastDriveError') : t('connectingDrive')}`;
+            if (ds) ds.innerHTML = driveStatusMarkup;
+            const mobileDs = $('mobileDriveStatus');
+            if (mobileDs) mobileDs.innerHTML = driveStatusMarkup;
           }
           async function api(url, opts = {}) {
             let r;
@@ -2690,7 +2717,8 @@
                 return;
               }
             }
-            requestGoogleToken('select_account', t('connectingGoogle'));
+            const rememberedAccount = (localStorage.getItem('miBibliotecaLastAuthorizedAccount') || '').trim();
+            requestGoogleToken(rememberedAccount ? '' : 'select_account', t('connectingGoogle'));
           }
 
           function requestGoogleToken(prompt, label, alreadyBusy = false) {
@@ -2723,8 +2751,10 @@
                   }
                 }
               });
+              const rememberedAccount = (localStorage.getItem('miBibliotecaLastAuthorizedAccount') || '').trim();
               tokenClient.requestAccessToken({
-                prompt
+                prompt,
+                ...(rememberedAccount ? { login_hint: rememberedAccount } : {})
               });
             } catch (e) {
               setAuthBusy(false);
@@ -2745,15 +2775,14 @@
             }
             if (!profile.ok) throw new Error(t('errUserInfoStatus', profile.status));
             const user = await profile.json();
-            $('accountLabel').textContent = user.email || t('googleAccount');
-const adminContainer = $('adminButtonContainer');
-
-if (adminContainer) {
-  adminContainer.style.display =
-    (user.email || '').trim().toLowerCase() === 'chechalobo@gmail.com'
-      ? 'block'
-      : 'none';
-}
+            const accountEmail = (user.email || '').trim();
+            $('accountLabel').textContent = accountEmail || t('googleAccount');
+            if ($('mobileAccountLabel')) $('mobileAccountLabel').textContent = accountEmail || t('googleAccount');
+            const isAdministrator = accountEmail.toLowerCase() === 'chechalobo@gmail.com';
+            const adminContainer = $('adminButtonContainer');
+            const mobileAdminContainer = $('mobileAdminButtonContainer');
+            if (adminContainer) adminContainer.style.display = isAdministrator ? 'block' : 'none';
+            if (mobileAdminContainer) mobileAdminContainer.style.display = isAdministrator ? 'flex' : 'none';
             $('loginView').classList.remove('hidden');
             $('appView').classList.add('hidden');
             setSync(t('connectingDrive'));
@@ -2762,6 +2791,8 @@ if (adminContainer) {
             authStage = 'reading your library';
             await loadData();
             render();
+            // Remember only an account that completed the full authorized app startup.
+            if (accountEmail) localStorage.setItem('miBibliotecaLastAuthorizedAccount', accountEmail);
             $('loginView').classList.add('hidden');
             $('appView').classList.remove('hidden');
             setSync(t('synced'), true);
@@ -4484,17 +4515,23 @@ function renderSearchResults() {
                     toast(e.message);
                   }
                 });
-                $('logoutBtn') && ($('logoutBtn').onclick = () => {
+                const logoutAndSwitchAccount = () => {
                   if (accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(accessToken);
                   accessToken = null;
                   folderId = null;
                   dataFileId = null;
                   books = [];
+                  // An explicit account switch should not immediately hint the same account again.
+                  localStorage.removeItem('miBibliotecaLastAuthorizedAccount');
                   $('accountLabel').textContent = t('googleAccount');
+                  if ($('mobileAccountLabel')) $('mobileAccountLabel').textContent = t('googleAccount');
                   $('appView').classList.add('hidden');
                   $('loginView').classList.remove('hidden');
+                  if ($('mobileUtilityMenu')) $('mobileUtilityMenu').open = false;
                   toast(t('toastLoggedOut'));
-                });
+                };
+                $('logoutBtn') && ($('logoutBtn').onclick = logoutAndSwitchAccount);
+                $('mobileLogoutBtn') && ($('mobileLogoutBtn').onclick = logoutAndSwitchAccount);
                 // 3) Apply initial theme/language
                 applyUiTheme();
                 applyUiLanguage();
