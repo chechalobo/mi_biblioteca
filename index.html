@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.9">
+    <meta name="application-version" content="1.14.10">
     <title>My Library</title>
     <style>
       :root {
@@ -644,9 +644,10 @@
         box-shadow: var(--shadow)
       }
       /* Keep the editor fields in the wide column beside the cover. */
-      .detail-layout > div:first-child { grid-column: 1; grid-row: 1 / span 2; }
-      .detail-layout > .more-fields-toggle { grid-column: 2; grid-row: 1; justify-self: start; align-self: start; }
-      .detail-layout > .fields { grid-column: 2; grid-row: 2; min-width: 0; width: 100%; }
+      .detail-layout > div:first-child { grid-column: 1; grid-row: 1 / span 3; }
+      .detail-layout > .field.full:has(#updateBookFromInternet) { grid-column: 2; grid-row: 1; min-width: 0; width: 100%; }
+      .detail-layout > .more-fields-toggle { grid-column: 2; grid-row: 2; justify-self: start; align-self: start; }
+      .detail-layout > .fields { grid-column: 2; grid-row: 3; min-width: 0; width: 100%; }
       .more-fields-toggle { width: auto; min-width: 0; padding: 5px 9px; font-size: 12px; line-height: 1.25; }
 
       .fields {
@@ -1791,6 +1792,57 @@
       .online-suggested { background: #d9f2a6 !important; color: #17220d !important; border-color: #79a83c !important; box-shadow: 0 0 0 2px #79a83c55 !important; }
       .online-suggestion-panel { border: 1px solid #79a83c; background: color-mix(in srgb, #79a83c 13%, var(--panel)); border-radius: 10px; padding: 12px; margin: 12px 0; }
       .online-suggestion-panel label { display:flex; gap:8px; align-items:flex-start; margin:7px 0; }
+    
+      /* Online metadata comparison: aligned desktop table and compact mobile cards. */
+      .online-comparison { text-align:left; color:var(--ink); }
+      .online-comparison-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .online-select-all { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:650; }
+      .online-select-all input, .online-proposal { accent-color:var(--accent); width:16px; height:16px; flex:0 0 16px; }
+      .online-table-wrap { width:100%; overflow-x:auto; margin-top:12px; }
+      .online-comparison-table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; }
+      .online-comparison-table th, .online-comparison-table td { border-bottom:1px solid var(--line); padding:9px 10px; text-align:left; vertical-align:middle; overflow-wrap:anywhere; }
+      .online-comparison-table thead th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.035em; }
+      .online-comparison-table tbody th { min-width:90px; font-weight:700; }
+      .online-match-badge { display:inline-flex; white-space:nowrap; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:700; }
+      .online-match-badge.is-same { background:#dcefe4; color:#20583b; }
+      .online-match-badge.is-different { background:#ffebc9; color:#80500c; }
+      :root[data-theme="dark"] .online-match-badge.is-same { background:#244b36; color:#c5efd4; }
+      :root[data-theme="dark"] .online-match-badge.is-different { background:#5a411f; color:#ffe0a6; }
+      .online-empty-value { color:var(--muted); }
+      .online-choice-spacer { display:inline-block; width:16px; height:16px; }
+      .online-cover-compare { display:flex; align-items:flex-start; gap:12px; }
+      .online-cover-compare > div { display:grid; justify-items:start; gap:5px; }
+      .online-cover-compare small { color:var(--muted); font-size:10px; }
+      .online-cover-compare img, .online-cover-empty { width:58px; height:86px; object-fit:contain; border:1px solid var(--line); border-radius:5px; background:var(--bg); }
+      .online-cover-empty { display:grid; place-items:center; color:var(--muted); font-size:10px; text-align:center; }
+      .online-taxonomy-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; }
+      .online-taxonomy-section { min-width:0; border:1px solid var(--line); border-radius:9px; padding:10px; text-align:left; }
+      .online-taxonomy-section h4 { margin:0 0 7px; font-size:13px; }
+      .online-current-line { font-size:11px; color:var(--muted); margin-bottom:9px; overflow-wrap:anywhere; }
+      .online-taxonomy-item { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--line); padding:7px 0; font-size:12px; }
+      .online-choice-wrap { display:flex; align-items:center; gap:7px; min-width:0; overflow-wrap:anywhere; }
+      .online-comparison-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:15px; }
+      @media(max-width:720px) {
+        .online-comparison-head { align-items:flex-start; flex-direction:column; }
+        .online-table-wrap { overflow:visible; }
+        .online-comparison-table, .online-comparison-table thead, .online-comparison-table tbody, .online-comparison-table tr, .online-comparison-table th, .online-comparison-table td { display:block; width:100%; }
+        .online-comparison-table thead { display:none; }
+        .online-comparison-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; border:1px solid var(--line); border-radius:9px; padding:9px; margin:8px 0; }
+        .online-comparison-table tbody th { grid-column:1/-1; min-width:0; border:0; padding:0; }
+        .online-comparison-table tbody td { border:0; padding:2px 0; font-size:12px; }
+        .online-comparison-table tbody td[data-label]::before { content:attr(data-label) ': '; font-weight:700; color:var(--muted); }
+        
+        .online-comparison-table tbody tr:not(.online-cover-row) td:nth-child(2) { grid-column:1; }
+        .online-comparison-table tbody tr:not(.online-cover-row) td:nth-child(3) { grid-column:1; }
+        
+        .online-comparison-table tbody tr:not(.online-cover-row) td:nth-child(4) { grid-column:1; }
+        
+        .online-comparison-table tbody tr:not(.online-cover-row) td:nth-child(5) { grid-column:2; grid-row:2 / span 3; align-self:center; justify-self:end; }
+        
+        .online-taxonomy-grid { grid-template-columns:1fr; }
+        .online-comparison-actions > button { flex:1 1 100%; }
+      }
+
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -3567,7 +3619,7 @@
               if (!key) continue;
               const match = vocabulary.find(item => {
                 const candidate = normalizeCatalogToken(item);
-                return candidate && (candidate === key || (candidate.length >= 5 && key.length >= 5 && (candidate.includes(key) || key.includes(candidate))));
+                return candidate && candidate === key;
               });
               if (match && !out.some(x => normalizeCatalogToken(x) === normalizeCatalogToken(match))) out.push(match);
             }
@@ -3611,7 +3663,8 @@
               ...googleQueries.map(q => fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) + '&maxResults=20').then(r => r.ok ? r.json() : Promise.reject(r.status))),
               ...(isbn ? [fetch('https://openlibrary.org/search.json?isbn=' + encodeURIComponent(isbn) + '&limit=20&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject').then(r => r.ok ? r.json() : Promise.reject(r.status))] : []),
               ...(title ? [fetch('https://openlibrary.org/search.json?title=' + encodeURIComponent(title) + '&author=' + encodeURIComponent(author) + '&limit=20&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject').then(r => r.ok ? r.json() : Promise.reject(r.status))] : []),
-              ...(title ? [fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('title:(' + title + ') AND mediatype:texts' + (author ? ' AND creator:(' + author + ')' : '')) + '&fl[]=identifier,title,creator,year,publisher,subject&rows=20&page=1&output=json').then(r => r.ok ? r.json() : Promise.reject(r.status))] : [])
+              ...(isbn ? [fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('isbn:(' + isbn + ') AND mediatype:texts') + '&fl[]=identifier,title,creator,year,publisher,subject,isbn&rows=20&page=1&output=json').then(r => r.ok ? r.json() : Promise.reject(r.status))] : []),
+              ...(title ? [fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent('title:(' + title + ') AND mediatype:texts' + (author ? ' AND creator:(' + author + ')' : '')) + '&fl[]=identifier,title,creator,year,publisher,subject,isbn&rows=20&page=1&output=json').then(r => r.ok ? r.json() : Promise.reject(r.status))] : [])
             ];
             const settled = await Promise.allSettled(requests);
             const normalizeIsbn = value => String(value || '').replace(/[^0-9Xx]/g, '').toUpperCase();
@@ -3661,7 +3714,7 @@
               } else if (payload.response?.docs) {
                 payload.response.docs.forEach(v => addCandidate({
                   title: v.title || '', author: Array.isArray(v.creator) ? v.creator.join(', ') : (v.creator || ''),
-                  isbns: [], isbn: '', published: v.year ? String(v.year) : '',
+                  isbns: Array.isArray(v.isbn) ? v.isbn : (v.isbn ? [v.isbn] : []), isbn: Array.isArray(v.isbn) ? (v.isbn[0] || '') : (v.isbn || ''), published: v.year ? String(v.year) : '',
                   publisher: Array.isArray(v.publisher) ? (v.publisher[0] || '') : (v.publisher || ''),
                   pages: '', language: '',
                   cover: v.identifier ? 'https://archive.org/services/img/' + encodeURIComponent(v.identifier) : '',
@@ -3688,36 +3741,133 @@
 
           async function previewBookInternetUpdate(book) {
             const form = $('bookForm'), panel = $('onlineUpdatePreview');
-            const current = Object.fromEntries(['title','author','isbn'].map(k => [k, form.elements.namedItem(k)?.value || '']));
+            if (!form || !panel) return;
+            const cleanValue = value => String(value == null ? '' : value).trim();
+            const listValue = value => (Array.isArray(value) ? value : String(value || '').split(/[;,|]/))
+              .map(x => String(x || '').trim()).filter(Boolean);
+            const normalize = value => normalizeCatalogToken(value);
+            const fieldLabels = {
+              isbn: t('lblIsbn'), published: t('lblPublished'), publisher: t('lblPublisher'),
+              pages: t('lblPages'), language: t('lblLanguage'), cover: uiLanguage === 'es' ? 'Portada' : 'Cover',
+              category: t('lblCategory'), genre: t('lblGenres'), tags: t('lblTags')
+            };
+            const current = {
+              title: cleanValue(form.elements.namedItem('title')?.value),
+              author: cleanValue(form.elements.namedItem('author')?.value),
+              isbn: cleanValue(form.elements.namedItem('isbn')?.value),
+              published: cleanValue(form.elements.namedItem('published')?.value),
+              publisher: cleanValue(form.elements.namedItem('publisher')?.value),
+              pages: cleanValue(form.elements.namedItem('pages')?.value),
+              language: cleanValue(form.elements.namedItem('language')?.value),
+              cover: cleanValue(form.elements.namedItem('cover')?.value),
+              category: listValue(form.elements.namedItem('category')?.value),
+              genre: listValue(form.elements.namedItem('genre')?.value),
+              tags: listValue(form.elements.namedItem('tags')?.value)
+            };
+            const currentBook = { ...book, ...current };
             panel.innerHTML = `<div class="online-suggestion-panel">${esc(t('onlineLookupSearching'))}</div>`;
+            const updateButton = $('updateBookFromInternet');
+            if (updateButton) updateButton.disabled = true;
             try {
-              const patch = await lookupOnlineBook({ ...book, ...current });
-              const entries = Object.entries(patch);
-              if (!entries.length) { panel.innerHTML = `<div class="online-suggestion-panel">${esc(t('onlineLookupNoMatch'))}</div>`; return; }
-              panel.innerHTML = `<div class="online-suggestion-panel"><strong>${esc(t('onlineLookupFound'))}</strong><p class="muted">${esc(t('onlineLookupIntro'))}</p>${entries.map(([key,value])=>`<label><input type="checkbox" class="online-proposal" data-field="${esc(key)}" checked><span><strong>${esc(key)}:</strong> ${esc(Array.isArray(value)?value.join(', '):String(value))}</span></label>`).join('')}<button type="button" class="btn primary" id="applyOnlineProposals">${esc(t('onlineLookupApply'))}</button></div>`;
+              const patch = await lookupOnlineBook(currentBook);
+              const keys = Object.keys(patch).filter(key => ['isbn','published','publisher','pages','language','cover','category','genre','tags'].includes(key));
+              if (!keys.length) {
+                panel.innerHTML = `<div class="online-suggestion-panel">${esc(t('onlineLookupNoMatch'))}</div>`;
+                return;
+              }
+              const same = (a,b) => normalize(a) === normalize(b);
+              const changedItems = [];
+              const statusBadge = isSame => `<span class="online-match-badge ${isSame ? 'is-same' : 'is-different'}">${isSame ? (uiLanguage === 'es' ? 'Coincide' : 'Matches') : (uiLanguage === 'es' ? 'No coincide' : 'Does not match')}</span>`;
+              const display = value => value == null || value === '' ? `<span class="online-empty-value">—</span>` : esc(String(value));
+              const scalarRows = [];
+              const taxonomySections = [];
+              for (const key of keys) {
+                const proposed = patch[key];
+                if (['category','genre','tags'].includes(key)) {
+                  const proposedList = [...new Map(listValue(proposed).map(v => [normalize(v), v])).values()];
+                  const currentList = current[key] || [];
+                  const itemRows = proposedList.map(value => {
+                    const exists = currentList.some(v => same(v, value));
+                    const token = `${key}:${value}`;
+                    if (!exists) changedItems.push(token);
+                    return `<div class="online-taxonomy-item"><label class="online-choice-wrap">${exists ? '<span class="online-choice-spacer"></span>' : `<input type="checkbox" class="online-proposal" data-field="${key}" data-value="${esc(value)}" checked>`}<span>${esc(value)}</span></label>${statusBadge(exists)}</div>`;
+                  }).join('');
+                  taxonomySections.push(`<section class="online-taxonomy-section"><h4>${esc(fieldLabels[key])}</h4><div class="online-current-line"><strong>${uiLanguage === 'es' ? 'Actuales:' : 'Current:'}</strong> ${currentList.length ? currentList.map(esc).join(', ') : '—'}</div>${itemRows || `<span class="online-empty-value">—</span>`}</section>`);
+                  continue;
+                }
+                const value = cleanValue(proposed);
+                if (!value) continue;
+                const oldValue = current[key] || '';
+                const isSame = key === 'pages' ? Number(oldValue) === Number(value) && !!oldValue : same(oldValue, value);
+                if (!isSame) changedItems.push(key);
+                if (key === 'cover') {
+                  scalarRows.push(`<tr class="online-cover-row"><th>${esc(fieldLabels[key])}</th><td colspan="2"><div class="online-cover-compare"><div><small>${uiLanguage === 'es' ? 'Actual' : 'Current'}</small>${oldValue ? `<img src="${esc(oldValue)}" alt="${uiLanguage === 'es' ? 'Portada actual' : 'Current cover'}" loading="lazy">` : `<div class="online-cover-empty">${uiLanguage === 'es' ? 'Sin portada' : 'No cover'}</div>`}</div><div><small>${uiLanguage === 'es' ? 'Propuesta' : 'Proposed'}</small><img src="${esc(value)}" alt="${uiLanguage === 'es' ? 'Portada propuesta' : 'Proposed cover'}" loading="lazy" onerror="this.outerHTML='<div class=&quot;online-cover-empty&quot;>—</div>'"></div></div></td><td>${statusBadge(isSame)}</td><td>${isSame ? '<span class="online-choice-spacer"></span>' : `<input type="checkbox" class="online-proposal" data-field="cover" checked aria-label="${esc(fieldLabels[key])}">`}</td></tr>`);
+                } else {
+                  scalarRows.push(`<tr><th>${esc(fieldLabels[key] || key)}</th><td data-label="${uiLanguage === 'es' ? 'Actual' : 'Current'}">${display(oldValue)}</td><td data-label="${uiLanguage === 'es' ? 'Propuesto' : 'Proposed'}">${display(value)}</td><td data-label="${uiLanguage === 'es' ? 'Comparación' : 'Comparison'}">${statusBadge(isSame)}</td><td>${isSame ? '<span class="online-choice-spacer"></span>' : `<input type="checkbox" class="online-proposal" data-field="${key}" checked aria-label="${esc(fieldLabels[key] || key)}">`}</td></tr>`);
+                }
+              }
+              const hasChanges = changedItems.length > 0;
+              panel.innerHTML = `<div class="online-suggestion-panel online-comparison">
+                <div class="online-comparison-head"><strong>${esc(t('onlineLookupFound'))}</strong><label class="online-select-all"><input type="checkbox" id="onlineSelectAll" ${hasChanges ? 'checked' : 'disabled'}><span>${uiLanguage === 'es' ? 'Seleccionar todos los cambios' : 'Select all changes'}</span></label></div>
+                <div class="online-table-wrap"><table class="online-comparison-table"><thead><tr><th>${uiLanguage === 'es' ? 'Campo' : 'Field'}</th><th>${uiLanguage === 'es' ? 'Valor actual' : 'Current value'}</th><th>${uiLanguage === 'es' ? 'Valor propuesto' : 'Proposed value'}</th><th>${uiLanguage === 'es' ? 'Comparación' : 'Comparison'}</th><th>${uiLanguage === 'es' ? 'Aplicar' : 'Apply'}</th></tr></thead><tbody>${scalarRows.join('')}</tbody></table></div>
+                ${taxonomySections.length ? `<div class="online-taxonomy-grid">${taxonomySections.join('')}</div>` : ''}
+                <div class="online-comparison-actions"><button type="button" class="btn primary" id="applyOnlineProposals" ${hasChanges ? '' : 'disabled'}>${uiLanguage === 'es' ? 'Aplicar cambios seleccionados' : 'Apply selected changes'}</button><button type="button" class="btn" id="cancelOnlineProposals">${uiLanguage === 'es' ? 'Cancelar' : 'Cancel'}</button></div>
+              </div>`;
+              const checks = () => [...panel.querySelectorAll('.online-proposal')];
+              const master = $('onlineSelectAll');
+              const syncMaster = () => {
+                const all = checks();
+                const selected = all.filter(x => x.checked).length;
+                if (master) {
+                  master.disabled = !all.length;
+                  master.checked = !!all.length && selected === all.length;
+                  master.indeterminate = selected > 0 && selected < all.length;
+                }
+                const apply = $('applyOnlineProposals');
+                if (apply) apply.disabled = selected === 0;
+              };
+              if (master) master.onchange = () => { checks().forEach(x => x.checked = master.checked); syncMaster(); };
+              checks().forEach(x => x.addEventListener('change', syncMaster));
+              syncMaster();
+              $('cancelOnlineProposals').onclick = () => { panel.innerHTML = ''; };
               $('applyOnlineProposals').onclick = () => {
-                const selected = [...panel.querySelectorAll('.online-proposal:checked')].map(x=>x.dataset.field);
-                selected.forEach(key => {
-                  const value = patch[key];
-                  if (['category','genre','tags'].includes(key)) {
-                    const cls = key === 'category' ? '.category-choice' : key === 'genre' ? '.genre-choice' : '.tag-choice';
-                    const updater = key === 'category' ? updateCategoryPicker : key === 'genre' ? updateGenrePicker : updateTagPicker;
-                    document.querySelectorAll(cls).forEach(x => { if (value.some(v=>normalizeCatalogToken(v)===normalizeCatalogToken(x.value))) x.checked = true; });
-                    updater();
-                    const field = document.querySelector('#bookForm .field:has(input[name="'+key+'"], input#'+(key==='category'?'categoryValue':key==='genre'?'genreValue':'tagsValue')+')');
-                    field?.classList.add('online-suggested');
-                  } else {
-                    const input = form.elements.namedItem(key);
-                    if (input) { input.value = value; input.classList.add('online-suggested'); }
-                    if (key === 'cover') {
-                      const trigger = $('coverEditorTrigger');
-                      if (trigger) trigger.innerHTML = `<img class="detail-cover" src="${esc(value)}" alt="" onerror="this.outerHTML='<div class=&quot;cover-empty&quot;>▤</div>'">`;
-                    }
+                const selected = checks().filter(x => x.checked);
+                const scalar = new Set();
+                const taxonomy = { category: [], genre: [], tags: [] };
+                selected.forEach(check => {
+                  const key = check.dataset.field;
+                  if (Object.prototype.hasOwnProperty.call(taxonomy, key)) taxonomy[key].push(check.dataset.value);
+                  else scalar.add(key);
+                });
+                scalar.forEach(key => {
+                  const input = form.elements.namedItem(key);
+                  if (!input) return;
+                  input.value = String(patch[key] ?? '');
+                  input.classList.add('online-suggested');
+                  if (key === 'cover') {
+                    const trigger = $('coverEditorTrigger');
+                    if (trigger) trigger.innerHTML = `<img class="detail-cover" src="${esc(patch.cover)}" alt="" onerror="this.outerHTML='<div class=&quot;cover-empty&quot;>▤</div>'">`;
                   }
                 });
-                panel.innerHTML = `<div class="online-suggestion-panel">${esc(uiLanguage==='es'?'Propuestas aplicadas al formulario. Puedes editarlas o borrar cualquier valor antes de guardar.':'Suggestions applied to the form. You can edit or clear any value before saving.')}</div>`;
+                for (const key of Object.keys(taxonomy)) {
+                  if (!taxonomy[key].length) continue;
+                  const cls = key === 'category' ? '.category-choice' : key === 'genre' ? '.genre-choice' : '.tag-choice';
+                  const updater = key === 'category' ? updateCategoryPicker : key === 'genre' ? updateGenrePicker : updateTagPicker;
+                  const selectedKeys = new Set(taxonomy[key].map(normalize));
+                  document.querySelectorAll(cls).forEach(choice => {
+                    if (selectedKeys.has(normalize(choice.value))) choice.checked = true;
+                  });
+                  updater();
+                  const hiddenId = key === 'category' ? 'categoryValue' : key === 'genre' ? 'genreValue' : 'tagsValue';
+                  $(hiddenId)?.classList.add('online-suggested');
+                }
+                panel.innerHTML = `<div class="online-suggestion-panel">${uiLanguage === 'es' ? 'Cambios aplicados al formulario. Puedes revisarlos y modificarlos antes de guardar.' : 'Changes applied to the form. You can review and edit them before saving.'}</div>`;
               };
-            } catch (error) { panel.innerHTML = `<div class="online-suggestion-panel">${esc(error.message || String(error))}</div>`; }
+            } catch (error) {
+              panel.innerHTML = `<div class="online-suggestion-panel">${esc(error.message || String(error))}</div>`;
+            } finally {
+              if (updateButton) updateButton.disabled = false;
+            }
           }
 
           function bookForm(b = {}) {
@@ -4670,7 +4820,7 @@ function renderSearchResults() {
                   render();
                 });
                 $('completeGenresBtn') && ($('completeGenresBtn').onclick = completeMissingGenres);
-                ['updateLibraryBtnSidebar','updateLibraryBtnMobile'].forEach(id => { const button = $(id); if (button) button.onclick = () => { const menu = $('mobileUtilityMenu'); if (menu) menu.open = false; LibraryMaintenance.show(); }; });
+                ['updateLibraryBtnSidebar','updateLibraryBtnMobile'].forEach(id => { const button = $(id); if (button) button.onclick = () => { const menu = $('mobileUtilityMenu'); if (menu) menu.open = false; requestAnimationFrame(() => LibraryMaintenance.show()); }; });
                 $('bookGrid') && $('bookGrid').addEventListener('click', e => {
                   const card = e.target.closest('[data-id]');
                   if (card) openBook(card.dataset.id);
