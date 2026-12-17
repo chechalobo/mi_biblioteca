@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.6">
+    <meta name="application-version" content="1.14.7">
     <title>My Library</title>
     <style>
       :root {
@@ -1758,6 +1758,35 @@
         .mobile-account-section #mobileAdminButtonContainer { display: flex; flex-direction: column; gap: 6px; }
         .mobile-admin-link { display: block; text-align: center; text-decoration: none; }
         .mobile-version-label { text-align: center; padding-top: 4px; }
+      }
+
+      /* Version 1.14.7: compact mobile bottom navigation and clear scroll space */
+      @media (max-width: 720px) {
+        .mobile-nav {
+          padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+          min-height: 0;
+          align-items: center;
+        }
+        .mobile-nav button {
+          padding: 3px 4px;
+          gap: 1px;
+          font-size: 10px;
+          line-height: 1.15;
+          min-height: 0;
+        }
+        .mobile-nav button span:first-child {
+          font-size: 18px;
+          line-height: 1.1;
+        }
+        .mobile-nav button span:last-child {
+          font-size: 10px;
+          line-height: 1.15;
+        }
+        /* Keep the final book/card fully scrollable above the fixed navigation. */
+        .main {
+          padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+          scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
+        }
       }
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
