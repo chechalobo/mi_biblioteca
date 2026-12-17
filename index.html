@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.7">
+    <meta name="application-version" content="1.14.8">
     <title>My Library</title>
     <style>
       :root {
@@ -1866,9 +1866,9 @@
           <div class="toolbar library-toolbar">
             <div class="search"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"></div><button class="btn primary library-add-button" id="addBtn" data-i18n="addBtn">＋ Add book</button><button type="button" class="btn mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="libraryFilterControls"><span data-i18n="toggleFilters">☷ Filters</span></button><div class="library-filter-controls" id="libraryFilterControls"><select id="statusFilter" class="btn">
               <option value="" data-i18n="allStatuses">All statuses</option>
-              <option value="Leído" data-i18n="statusRead">Read</option>
-              <option value="Leyendo" data-i18n="statusReading">Reading</option>
-              <option value="Pendiente" data-i18n="statusPending">Pending</option>
+              <option value="Read" data-i18n="statusRead">Read</option>
+              <option value="Reading" data-i18n="statusReading">Reading</option>
+              <option value="To Read" data-i18n="statusPending">To Read</option>
             </select><select id="yearReadFilter" class="btn" aria-label="Filter by reading year"><option value="" data-i18n="allReadingYears">All reading years</option></select><select id="libraryLanguageFilter" class="btn" aria-label="Filter by language">
               <option value="" data-i18n="allLanguages">All languages</option>
             </select><div class="searchable-filter" id="libraryCategoryDropdown">
@@ -2355,9 +2355,9 @@
               coverApplyUrl: 'Use this cover',
               coverSearchResultsTitle: 'Available covers',
               statusValues: {
-                Leído: 'Read',
-                Leyendo: 'Reading',
-                Pendiente: 'Pending'
+                Read: 'Read',
+                Reading: 'Reading',
+                'To Read': 'To Read'
               },
               sideVersionLabel: () => `My Library · v${APP_VERSION}`,
               loginVersionLabel: () => `v${APP_VERSION}`
@@ -2581,14 +2581,22 @@
               coverApplyUrl: 'Usar esta portada',
               coverSearchResultsTitle: 'Portadas encontradas',
               statusValues: {
-                Leído: 'Leído',
-                Leyendo: 'Leyendo',
-                Pendiente: 'Pendiente'
+                Read: 'Leído',
+                Reading: 'Leyendo',
+                'To Read': 'Pendiente'
               },
               sideVersionLabel: () => `Mi Biblioteca · v${APP_VERSION}`,
               loginVersionLabel: () => `v${APP_VERSION}`
             }
           };
+
+          function canonicalStatus(value) {
+            const key = String(value || '').trim().toLowerCase();
+            if (['read', 'leído', 'leido'].includes(key)) return 'Read';
+            if (['reading', 'leyendo'].includes(key)) return 'Reading';
+            if (['to read', 'pending', 'pendiente', 'por leer'].includes(key)) return 'To Read';
+            return value || 'To Read';
+          }
 
           function t(key, ...args) {
             const lang = I18N[uiLanguage] ? uiLanguage : 'en';
@@ -2625,9 +2633,9 @@
             const statusFilter = $('statusFilter');
             if (statusFilter) {
               const labels = {
-                'Leído': t('statusRead'),
-                'Leyendo': t('statusReading'),
-                'Pendiente': t('statusPending')
+                'Read': t('statusRead'),
+                'Reading': t('statusReading'),
+                'To Read': t('statusPending')
               };
               [...statusFilter.options].forEach(opt => {
                 if (opt.value && labels[opt.value]) opt.textContent = labels[opt.value];
@@ -3467,7 +3475,7 @@
               category = $('libraryCategoryDropdown')?.dataset.value || '',
               genre = $('libraryGenreDropdown')?.dataset.value || '',
               tag = $('libraryTagDropdown')?.dataset.value || '';
-            const filtered = books.filter(b => (!st || b.status === st) && (!yearRead || String(b.yearRead || '') === yearRead) && (!lang || normalizeLanguage(b.language) === lang) && (!category || BookMetadata.normalize(b).category.includes(category)) && (!genre || splitGenres(extractLegacyMetadata(b).genre).includes(genre)) && (!tag || BookMetadata.list(b.tags).includes(tag)) && [b.title, b.author, b.isbn, b.genre, b.tags, b.category, extractLegacyMetadata(b).series, b.series, b.universe, b.format, b.audience, b.language].join(' ').toLowerCase().includes(q));
+            const filtered = books.filter(b => (!st || canonicalStatus(b.status) === st) && (!yearRead || String(b.yearRead || '') === yearRead) && (!lang || normalizeLanguage(b.language) === lang) && (!category || BookMetadata.normalize(b).category.includes(category)) && (!genre || splitGenres(extractLegacyMetadata(b).genre).includes(genre)) && (!tag || BookMetadata.list(b.tags).includes(tag)) && [b.title, b.author, b.isbn, b.genre, b.tags, b.category, extractLegacyMetadata(b).series, b.series, b.universe, b.format, b.audience, b.language].join(' ').toLowerCase().includes(q));
             const resultCount = $('libraryResultCount');
             if (resultCount) resultCount.textContent = t('resultCount', filtered.length);
             grid.classList.toggle('list-mode', libraryViewMode === 'list');
@@ -3477,7 +3485,8 @@
             $('libraryListBtn')?.setAttribute('aria-pressed', String(libraryViewMode === 'list'));
             grid.innerHTML = filtered.length ? filtered.map(b => {
               const meta = extractLegacyMetadata(b);
-              const statusLabel = b.status ? ((I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[b.status]) || b.status) : '';
+              const normalizedStatus = b.status ? canonicalStatus(b.status) : '';
+              const statusLabel = normalizedStatus ? ((I18N[uiLanguage].statusValues && I18N[uiLanguage].statusValues[normalizedStatus]) || normalizedStatus) : '';
               const bookTags = BookMetadata.list(b.tags);
               const categories = BookMetadata.normalize(b).category;
               const genres = splitGenres(meta.genre);
@@ -3600,14 +3609,12 @@
               ['bn', 'বাংলা'],
               ['ms', 'Bahasa Melayu']
             ];
-            const statusValues = I18N[uiLanguage].statusValues;
-            const statusRead = statusValues['Leído'],
-              statusReading = statusValues['Leyendo'],
-              statusPending = statusValues['Pendiente'];
+            const statusRead = 'Read', statusReading = 'Reading', statusPending = 'To Read';
+            b.status = b.status ? canonicalStatus(b.status) : 'To Read';
             openModal(title, `<form id="bookForm"><div class="detail-layout"><div><div id="coverEditorTrigger" class="cover-editor-trigger"
        title="Editar portada" style="cursor:pointer">
     ${coverHtml(b,'detail-cover')}
-  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><button type="button" class="btn more-fields-toggle" id="moreFieldsToggle" aria-expanded="false">${esc(t('showMoreFields'))}</button><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${categoryPickerHtml(BookMetadata.normalize(b).category, b)}${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><button type="button" class="btn more-fields-toggle" id="moreFieldsToggle" aria-expanded="false">${esc(t('showMoreFields'))}</button><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${categoryPickerHtml(BookMetadata.normalize(b).category, b)}${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${canonicalStatus(b.status)===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${canonicalStatus(b.status)===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||canonicalStatus(b.status)===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
             const moreFieldsButton = $('moreFieldsToggle');
             const editorFields = [...document.querySelectorAll('#bookForm .fields > .field')];
             const emptyEditorFields = editorFields.filter(field => {
@@ -3744,7 +3751,7 @@
                 category: [...new Set(BookMetadata.list(f.get('category')))],
                 genre: splitGenres(f.get('genre')),
                 tags: [...new Set(BookMetadata.list(f.get('tags')))],
-                status: f.get('status'),
+                status: canonicalStatus(f.get('status')),
                 yearRead: f.get('yearRead') ? Number(f.get('yearRead')) : '',
                 rating: f.get('rating'),
                 notes: f.get('notes'),
@@ -3978,7 +3985,7 @@ function renderSearchResults() {
                       ...b,
                       seriesOrder: b.seriesOrder || '',
                       id: uid(),
-                      status: 'Pendiente',
+                      status: 'To Read',
                       notes: '',
                       quotes: [],
                       addedAt: new Date().toISOString()
