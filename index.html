@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.3">
+    <meta name="application-version" content="1.14.4">
     <title>My Library</title>
     <style>
       :root {
@@ -1716,6 +1716,36 @@
         .bookshelf.list-mode .book .book-title { font-size: 14px; }
       }
 
+
+      /* Version 1.14.4: result count, reading-year filter, compact mobile utilities and sparse details */
+      .library-result-count { color: var(--muted); font-size: 12px; margin: -10px 0 14px; }
+      .more-fields-toggle { margin: 0 0 12px; }
+      .mobile-utility-menu { position: relative; }
+      .mobile-utility-menu > summary { display: none; list-style: none; cursor: pointer; }
+      .mobile-utility-menu > summary::-webkit-details-marker { display: none; }
+      .mobile-utility-panel { display: contents; }
+      @media (max-width: 720px) {
+        .top { flex-direction: row !important; align-items: flex-start !important; justify-content: space-between; gap: 8px !important; }
+        .top > div:first-child { min-width: 0; }
+        .top .eyebrow, .top .sub { display: none; }
+        .top .h1 { margin: 0; font-size: 23px; }
+        .top-actions { width: auto !important; flex: 0 0 auto; justify-content: flex-end !important; }
+        .mobile-utility-menu { display: block; }
+        .mobile-utility-menu > summary { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font-size: 20px; }
+        .mobile-utility-menu[open] > summary { border-color: var(--accent); }
+        .mobile-utility-panel { display: none; position: absolute; right: 0; top: calc(100% + 7px); z-index: 30; width: min(250px, calc(100vw - 28px)); padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); gap: 8px; }
+        .mobile-utility-menu[open] .mobile-utility-panel { display: flex; flex-direction: column; align-items: stretch; }
+        .mobile-utility-panel > * { width: 100%; max-width: none; }
+        .mobile-utility-panel .status { padding: 4px 2px; }
+        .library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-top: 12px; }
+        .library-toolbar > .search { grid-column: 1 / -1; width: 100%; }
+        .library-toolbar > .library-add-button { grid-column: 1; width: 100%; min-width: 0; }
+        .library-toolbar > .mobile-filter-toggle { grid-column: 2; width: auto; min-width: 104px; flex: none; }
+        .library-filter-controls { grid-column: 1 / -1; }
+        .library-toolbar > .view-toggle { grid-column: 1 / -1; }
+        .library-toolbar > #updateLibraryBtn { grid-column: 1 / -1; }
+        .library-result-count { margin: 0 0 10px; }
+      }
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -1752,22 +1782,7 @@
   </a>
 
 </div>
-<div id="adminButtonContainer" style="display:none; margin-bottom:12px;">
-  <a href="https://console.cloud.google.com/auth/audience"
-     target="_blank"
-     rel="noopener noreferrer"
-     class="btn"
-     style="display:block; text-align:center; text-decoration:none; margin-bottom:6px;">
-    ⚙️ Administración de Google
-  </a>
-  <a href="https://github.com/chechalobo/mi_biblioteca"
-     target="_blank"
-     rel="noopener noreferrer"
-     class="btn"
-     style="display:block; text-align:center; text-decoration:none;">
-    <icon name="github" /> Repositorio GitHub
-  </a>
-</div>
+
           <div id="driveStatus" class="status"><i class="dot"></i><span data-i18n="connectingDrive">Connecting to Drive…</span></div>
           <p id="accountLabel" data-i18n="googleAccount">Google account</p>
           <p data-i18n="driveNote">Your library is stored in your own Google Drive.</p><button class="btn" id="logoutBtn" data-i18n="logoutBtn">Change account / sign out</button>
@@ -1781,19 +1796,26 @@
             <h1 class="h1" id="pageTitle" data-i18n="pageTitleLibrary">My library</h1>
             <p class="sub" id="pageSub" data-i18n="pageSubLibrary">All your books, in one place.</p>
           </div>
-          <div class="actions"><button class="btn" id="themeBtn" type="button">☀ Light theme</button><select class="btn" id="languageBtn" aria-label="Interface language">
-              <option value="en">English</option>
-              <option value="es">Español</option>
-            </select><span id="syncStatus" class="status"><i class="dot"></i><span data-i18n="notSynced">Not synced</span></span><button class="btn" id="syncBtn" data-i18n="syncBtn">↻ Sync</button><button class="btn primary" id="addBtn" data-i18n="addBtn">＋ Add book</button></div>
+          <div class="actions top-actions">
+            <details class="mobile-utility-menu" id="mobileUtilityMenu">
+              <summary aria-label="More options" title="More options">⚙</summary>
+              <div class="mobile-utility-panel">
+                <button class="btn" id="themeBtn" type="button">☀ Light theme</button>
+                <select class="btn" id="languageBtn" aria-label="Interface language"><option value="en">English</option><option value="es">Español</option></select>
+                <span id="syncStatus" class="status"><i class="dot"></i><span data-i18n="notSynced">Not synced</span></span>
+                <button class="btn" id="syncBtn" data-i18n="syncBtn">↻ Sync</button>
+              </div>
+            </details>
+          </div>
         </div>
         <section id="libraryPage">
           <div class="toolbar library-toolbar">
-            <div class="search"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"></div><button type="button" class="btn mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="libraryFilterControls"><span data-i18n="toggleFilters">☷ Filters</span></button><div class="library-filter-controls" id="libraryFilterControls"><select id="statusFilter" class="btn">
+            <div class="search"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"></div><button class="btn primary library-add-button" id="addBtn" data-i18n="addBtn">＋ Add book</button><button type="button" class="btn mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="libraryFilterControls"><span data-i18n="toggleFilters">☷ Filters</span></button><div class="library-filter-controls" id="libraryFilterControls"><select id="statusFilter" class="btn">
               <option value="" data-i18n="allStatuses">All statuses</option>
               <option value="Leído" data-i18n="statusRead">Read</option>
               <option value="Leyendo" data-i18n="statusReading">Reading</option>
               <option value="Pendiente" data-i18n="statusPending">Pending</option>
-            </select><select id="libraryLanguageFilter" class="btn" aria-label="Filter by language">
+            </select><select id="yearReadFilter" class="btn" aria-label="Filter by reading year"><option value="" data-i18n="allReadingYears">All reading years</option></select><select id="libraryLanguageFilter" class="btn" aria-label="Filter by language">
               <option value="" data-i18n="allLanguages">All languages</option>
             </select><div class="searchable-filter" id="libraryCategoryDropdown">
               <details>
@@ -1822,6 +1844,7 @@
             </div>
             <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div><button type="button" class="btn" id="updateLibraryBtn" data-i18n="updateLibraryBtn">Update missing data</button>
           </div>
+          <div id="libraryResultCount" class="library-result-count" aria-live="polite"></div>
           <div id="bookGrid" class="grid bookshelf"></div>
         </section>
         <section id="searchPage" class="hidden">
@@ -2098,6 +2121,10 @@
               allCategories: 'All categories',
               allTags: 'All tags',
               toggleFilters: '☷ Filters',
+              allReadingYears: 'All reading years',
+              resultCount: n => `${n} book(s) found`,
+              showMoreFields: '＋ View more fields',
+              showFewerFields: '− View fewer fields',
               viewGrid: '▦ Grid',
               viewList: '☷ List',
               viewGridTitle: 'Grid view',
@@ -2320,6 +2347,10 @@
               allCategories: 'Todas las categorías',
               allTags: 'Todas las etiquetas',
               toggleFilters: '☷ Filtros',
+              allReadingYears: 'Todos los años de lectura',
+              resultCount: n => `${n} libro(s) encontrados`,
+              showMoreFields: '＋ Ver más campos',
+              showFewerFields: '− Ver menos campos',
               viewGrid: '▦ Cuadrícula',
               viewList: '☷ Lista',
               viewGridTitle: 'Vista cuadrícula',
@@ -3357,13 +3388,23 @@ if (adminContainer) {
             refreshLibraryFilterOptions();
             const grid = $('bookGrid');
             if (!grid) return;
+            const yearFilter = $('yearReadFilter');
+            if (yearFilter) {
+              const selectedYear = yearFilter.value;
+              const years = [...new Set(books.map(b => Number(b.yearRead)).filter(y => Number.isInteger(y) && y > 0))].sort((a,b) => b-a);
+              yearFilter.innerHTML = `<option value="">${esc(t('allReadingYears'))}</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+              yearFilter.value = selectedYear;
+            }
             const q = ($('libraryFilter')?.value || '').toLowerCase(),
               st = $('statusFilter')?.value || '',
+              yearRead = $('yearReadFilter')?.value || '',
               lang = $('libraryLanguageFilter')?.value || '',
               category = $('libraryCategoryDropdown')?.dataset.value || '',
               genre = $('libraryGenreDropdown')?.dataset.value || '',
               tag = $('libraryTagDropdown')?.dataset.value || '';
-            const filtered = books.filter(b => (!st || b.status === st) && (!lang || normalizeLanguage(b.language) === lang) && (!category || BookMetadata.normalize(b).category.includes(category)) && (!genre || splitGenres(extractLegacyMetadata(b).genre).includes(genre)) && (!tag || BookMetadata.list(b.tags).includes(tag)) && [b.title, b.author, b.isbn, b.genre, b.tags, b.category, extractLegacyMetadata(b).series, b.series, b.universe, b.format, b.audience, b.language].join(' ').toLowerCase().includes(q));
+            const filtered = books.filter(b => (!st || b.status === st) && (!yearRead || String(b.yearRead || '') === yearRead) && (!lang || normalizeLanguage(b.language) === lang) && (!category || BookMetadata.normalize(b).category.includes(category)) && (!genre || splitGenres(extractLegacyMetadata(b).genre).includes(genre)) && (!tag || BookMetadata.list(b.tags).includes(tag)) && [b.title, b.author, b.isbn, b.genre, b.tags, b.category, extractLegacyMetadata(b).series, b.series, b.universe, b.format, b.audience, b.language].join(' ').toLowerCase().includes(q));
+            const resultCount = $('libraryResultCount');
+            if (resultCount) resultCount.textContent = t('resultCount', filtered.length);
             grid.classList.toggle('list-mode', libraryViewMode === 'list');
             $('libraryGridBtn')?.classList.toggle('active', libraryViewMode === 'grid');
             $('libraryListBtn')?.classList.toggle('active', libraryViewMode === 'list');
@@ -3501,7 +3542,33 @@ if (adminContainer) {
             openModal(title, `<form id="bookForm"><div class="detail-layout"><div><div id="coverEditorTrigger" class="cover-editor-trigger"
        title="Editar portada" style="cursor:pointer">
     ${coverHtml(b,'detail-cover')}
-  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${categoryPickerHtml(BookMetadata.normalize(b).category, b)}${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><button type="button" class="btn more-fields-toggle" id="moreFieldsToggle" aria-expanded="false">${esc(t('showMoreFields'))}</button><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${categoryPickerHtml(BookMetadata.normalize(b).category, b)}${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${b.status===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${b.status===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||b.status===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+            const moreFieldsButton = $('moreFieldsToggle');
+            const editorFields = [...document.querySelectorAll('#bookForm .fields > .field')];
+            const emptyEditorFields = editorFields.filter(field => {
+              const controls = [...field.querySelectorAll('input:not([type="hidden"]), textarea, select')];
+              if (!controls.length) return false;
+              return controls.every(control => {
+                if (control.type === 'checkbox' || control.type === 'radio') return !control.checked;
+                return !String(control.value || '').trim();
+              });
+            });
+            // Keep the title and author editable; collapse other metadata that has no value.
+            emptyEditorFields.forEach(field => {
+              if (field.querySelector('[name="title"], [name="author"]')) return;
+              field.classList.add('empty-editor-field');
+              field.dataset.collapsedEmpty = 'true';
+              field.style.display = 'none';
+            });
+            if (moreFieldsButton) {
+              moreFieldsButton.hidden = emptyEditorFields.every(field => field.querySelector('[name="title"], [name="author"]'));
+              moreFieldsButton.onclick = () => {
+                const expanded = moreFieldsButton.getAttribute('aria-expanded') === 'true';
+                document.querySelectorAll('#bookForm [data-collapsed-empty="true"]').forEach(field => field.style.display = expanded ? 'none' : '');
+                moreFieldsButton.setAttribute('aria-expanded', String(!expanded));
+                moreFieldsButton.textContent = t(expanded ? 'showMoreFields' : 'showFewerFields');
+              };
+            }
             document.querySelectorAll('.category-choice').forEach(x => x.addEventListener('change', updateCategoryPicker));
             $('categorySearchInput').addEventListener('input', e => {
               const q = e.target.value.trim().toLocaleLowerCase();
@@ -4378,6 +4445,7 @@ function renderSearchResults() {
                   toggle.setAttribute('aria-expanded', String(expanded));
                 });
                 $('statusFilter') && ($('statusFilter').onchange = render);
+                $('yearReadFilter') && ($('yearReadFilter').onchange = render);
                 $('libraryLanguageFilter') && ($('libraryLanguageFilter').onchange = render);
                 // Category filter is searchable and handled by renderSearchableFilter.
                 $('libraryGridBtn') && ($('libraryGridBtn').onclick = () => {
