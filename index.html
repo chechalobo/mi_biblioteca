@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.10">
+    <meta name="application-version" content="1.14.11">
     <title>My Library</title>
     <style>
       :root {
@@ -215,6 +215,27 @@
         flex: 1;
         min-width: 190px
       }
+      .search.library-search-wrap { position: relative; }
+      .library-search-wrap input { padding-right: 38px !important; }
+      .library-search-clear {
+        position: absolute;
+        right: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--muted);
+        font-size: 21px;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .library-search-clear:hover { background: var(--soft); color: var(--ink); }
+      .clear-library-filters { font-size: 12px; padding: 8px 10px; white-space: nowrap; }
 
       .search input,
       .field input,
@@ -1920,7 +1941,7 @@
         </div>
         <section id="libraryPage">
           <div class="toolbar library-toolbar">
-            <div class="search"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"></div><button class="btn primary library-add-button" id="addBtn" data-i18n="addBtn">＋ Add book</button><button type="button" class="btn mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="libraryFilterControls"><span data-i18n="toggleFilters">☷ Filters</span></button><div class="library-filter-controls" id="libraryFilterControls"><select id="statusFilter" class="btn">
+            <div class="search library-search-wrap"><input id="libraryFilter" data-i18n-placeholder="libraryFilterPlaceholder" placeholder="Search title, author, series…"><button type="button" class="library-search-clear hidden" id="clearLibrarySearchBtn" aria-label="Clear search" title="Clear search">×</button></div><button class="btn primary library-add-button" id="addBtn" data-i18n="addBtn">＋ Add book</button><button type="button" class="btn mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="libraryFilterControls"><span data-i18n="toggleFilters">☷ Filters</span></button><button type="button" class="btn clear-library-filters" id="clearLibraryFiltersBtn" data-i18n="clearFilters">Clear all filters</button><div class="library-filter-controls" id="libraryFilterControls"><select id="statusFilter" class="btn">
               <option value="" data-i18n="allStatuses">All statuses</option>
               <option value="Read" data-i18n="statusRead">Read</option>
               <option value="Reading" data-i18n="statusReading">Reading</option>
@@ -2233,6 +2254,7 @@
               allCategories: 'All categories',
               allTags: 'All tags',
               toggleFilters: '☷ Filters',
+              clearFilters: 'Clear all filters',
               allReadingYears: 'All reading years',
               resultCount: n => `${n} book(s) found`,
               showMoreFields: '＋ View more fields',
@@ -2466,6 +2488,7 @@
               allCategories: 'Todas las categorías',
               allTags: 'Todas las etiquetas',
               toggleFilters: '☷ Filtros',
+              clearFilters: 'Borrar todos los filtros',
               allReadingYears: 'Todos los años de lectura',
               resultCount: n => `${n} libro(s) encontrados`,
               showMoreFields: '＋ Ver más campos',
@@ -3534,7 +3557,8 @@
               const categoryHtml = categories.map(category => `<span class="tag category-chip" title="${esc(category)}">${esc(category)}</span>`).join('');
               const genresHtml = genres.map(g => `<span class="genre-badge genre-chip" title="${esc(g)}">${esc(g)}</span>`).join('');
               const tagsHtml = bookTags.map(tag => `<span class="tag user-tag-chip" title="${esc(tag)}">${esc(tag)}</span>`).join('');
-              const aux = [meta.series, meta.universe, meta.format].filter(Boolean).join(' · ');
+              const seriesDisplay = meta.series ? (b.seriesOrder ? `${meta.series} - ${b.seriesOrder}` : meta.series) : '';
+              const aux = [seriesDisplay, meta.universe, meta.format].filter(Boolean).join(' · ');
               return `<article class="book" data-id="${esc(b.id)}">${coverHtml(b)}<div class="book-content"><div class="book-title" title="${esc(b.title)}">${esc(b.title)}</div><div class="book-author" title="${esc(b.author||t('unknownAuthor'))}">${esc(b.author||t('unknownAuthor'))}</div>${aux ? `<div class="book-aux" title="${esc(aux)}">${esc(aux)}</div>` : ''}</div><div class="list-fields"><div class="list-language" title="${esc(displayLanguage(b.language)||'')}">${esc(displayLanguage(b.language)||'')}</div><div class="list-status">${statusLabel ? `<span class="tag" title="${esc(statusLabel)}">${esc(statusLabel)}</span>` : ''}</div><div class="list-category">${categoryHtml}</div><div class="list-genres">${genresHtml}</div><div class="list-tags">${tagsHtml}</div></div></article>`;
             }).join('') : `<div class="empty" style="grid-column:1/-1"><strong>${books.length?esc(t('emptyResultsTitle')):esc(t('emptyLibraryTitle'))}</strong>${books.length?esc(t('emptyResultsSub')):esc(t('emptyLibrarySub'))}<br><button class="btn primary" style="margin-top:14px" onclick="document.getElementById('searchBooksBtn').click();document.getElementById('bookQuery').focus()">${esc(t('searchBooksCta'))}</button></div>`;
             if (filtered.length && libraryViewMode === 'list') {
@@ -4799,7 +4823,42 @@ function renderSearchResults() {
                   renderSearchResults();
                 });
                 $('notesSearch') && ($('notesSearch').oninput = renderNotes);
-                $('libraryFilter') && ($('libraryFilter').oninput = render);
+                const librarySearchInput = $('libraryFilter');
+                const clearLibrarySearchBtn = $('clearLibrarySearchBtn');
+                const syncLibrarySearchClear = () => {
+                  clearLibrarySearchBtn?.classList.toggle('hidden', !(librarySearchInput?.value || '').length);
+                };
+                if (librarySearchInput) {
+                  librarySearchInput.oninput = () => { syncLibrarySearchClear(); render(); };
+                  syncLibrarySearchClear();
+                }
+                if (clearLibrarySearchBtn && librarySearchInput) {
+                  clearLibrarySearchBtn.onclick = () => {
+                    librarySearchInput.value = '';
+                    syncLibrarySearchClear();
+                    render();
+                    librarySearchInput.focus();
+                  };
+                }
+                $('clearLibraryFiltersBtn') && ($('clearLibraryFiltersBtn').onclick = () => {
+                  if ($('libraryFilter')) $('libraryFilter').value = '';
+                  if ($('statusFilter')) $('statusFilter').value = '';
+                  if ($('yearReadFilter')) $('yearReadFilter').value = '';
+                  if ($('libraryLanguageFilter')) $('libraryLanguageFilter').value = '';
+                  ['libraryCategoryDropdown', 'libraryGenreDropdown', 'libraryTagDropdown'].forEach(id => {
+                    const container = $(id);
+                    if (container) {
+                      container.dataset.value = '';
+                      const details = container.querySelector('details');
+                      if (details) details.open = false;
+                    }
+                  });
+                  ['libraryCategorySearch', 'libraryGenreSearch', 'libraryTagSearch'].forEach(id => {
+                    if ($(id)) $(id).value = '';
+                  });
+                  syncLibrarySearchClear();
+                  render();
+                });
                 $('mobileFilterToggle') && ($('mobileFilterToggle').onclick = () => {
                   const controls = $('libraryFilterControls');
                   const toggle = $('mobileFilterToggle');
