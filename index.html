@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.12">
+    <meta name="application-version" content="1.14.13">
     <title>My Library</title>
     <style>
       :root {
@@ -1884,6 +1884,55 @@
         .online-comparison-actions > button { flex:1 1 100%; }
       }
 
+      /* Mobile library toolbar: keep search, actions and view switch compact. */
+      @media (max-width: 720px) {
+        .library-toolbar {
+          grid-template-columns: auto auto minmax(0, 1fr);
+        }
+        .library-toolbar > .library-add-button {
+          grid-column: 1;
+          width: auto;
+          justify-self: stretch;
+          padding: 7px 7px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .library-toolbar > .mobile-filter-toggle {
+          grid-column: 2;
+          width: auto;
+          min-width: 0;
+          padding: 7px 8px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .library-toolbar > .clear-library-filters {
+          grid-column: 3;
+          width: 100%;
+          min-width: 0;
+          justify-self: stretch;
+          padding: 7px 6px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .library-toolbar > .view-toggle {
+          grid-column: 1 / -1;
+          justify-content: center;
+        }
+      }
+      @media (max-width: 380px) {
+        .library-toolbar > .library-add-button,
+        .library-toolbar > .clear-library-filters {
+          font-size: 11px;
+          padding-left: 5px;
+          padding-right: 5px;
+        }
+        .library-toolbar > .mobile-filter-toggle {
+          font-size: 11px;
+          padding-left: 6px;
+          padding-right: 6px;
+        }
+      }
+
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -2043,6 +2092,7 @@
         <p id="unsavedChangesMessage"></p>
         <div class="unsaved-changes-actions">
           <button type="button" class="btn" id="discardUnsavedChanges"></button>
+          <button type="button" class="btn" id="cancelUnsavedChanges"></button>
           <button type="button" class="btn primary" id="saveUnsavedChanges"></button>
         </div>
       </div>
@@ -2412,6 +2462,7 @@
               confirmDeleteBook: 'Delete this book from your library?',
               unsavedChangesMessage: 'Your latest changes have not been saved.',
               discardUnsavedChanges: 'Exit without saving',
+              cancelUnsavedChanges: 'Cancel',
               saveUnsavedChanges: 'Save',
               quotesManagerTitle: title => 'Quotes from ' + title,
               quoteSearchLabel: 'Search quotes',
@@ -2649,6 +2700,7 @@
               confirmDeleteBook: '¿Eliminar este libro de tu biblioteca?',
               unsavedChangesMessage: 'Los últimos cambios no se han guardado.',
               discardUnsavedChanges: 'Salir sin guardar',
+              cancelUnsavedChanges: 'Cancelar',
               saveUnsavedChanges: 'Guardar',
               quotesManagerTitle: title => 'Citas de ' + title,
               quoteSearchLabel: 'Buscar citas',
@@ -3654,6 +3706,7 @@
           function showUnsavedChangesPrompt() {
             $('unsavedChangesMessage').textContent = t('unsavedChangesMessage');
             $('discardUnsavedChanges').textContent = t('discardUnsavedChanges');
+            $('cancelUnsavedChanges').textContent = t('cancelUnsavedChanges');
             $('saveUnsavedChanges').textContent = t('saveUnsavedChanges');
             $('unsavedChangesWrap').classList.remove('hidden');
           }
@@ -4906,6 +4959,9 @@ function renderSearchResults() {
                   if (e.target === $('modalWrap')) closeModal();
                 });
                 $('discardUnsavedChanges') && ($('discardUnsavedChanges').onclick = discardBookChangesAndClose);
+                $('cancelUnsavedChanges') && ($('cancelUnsavedChanges').onclick = () => {
+                  $('unsavedChangesWrap')?.classList.add('hidden');
+                });
                 $('saveUnsavedChanges') && ($('saveUnsavedChanges').onclick = () => {
                   $('unsavedChangesWrap')?.classList.add('hidden');
                   const form = $('bookForm');
