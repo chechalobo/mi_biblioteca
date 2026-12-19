@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.14">
+    <meta name="application-version" content="1.14.15">
     <title>My Library</title>
     <style>
       :root {
@@ -723,15 +723,46 @@
       }
 
       .quote {
-        padding: 12px 14px;
-        border-left: 3px solid #a9b9ae;
-        background: #f4f6f3;
-        border-radius: 0 8px 8px 0;
-        margin: 9px 0
+        display: grid;
+        justify-items: start;
+        gap: 7px;
+        margin: 10px 0;
+        min-width: 0
       }
 
-      .quote small {
-        color: var(--muted)
+      .quote-page {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        border: 1px solid #cbd9e7;
+        border-radius: 999px;
+        padding: 3px 9px;
+        background: #e7eef6;
+        color: #405d78;
+        font-size: 11px;
+        line-height: 1.35;
+        font-weight: 700
+      }
+
+      .quote-text,
+      .quote-comment {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 12px;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap
+      }
+
+      .quote-text {
+        background: #edf1f5;
+        color: #26374a
+      }
+
+      .quote-comment {
+        background: #e7f0e9;
+        color: #496653;
+        font-size: 12px
       }
 
       .quote-actions {
@@ -1414,14 +1445,20 @@
         color: #d5ded8
       }
 
-      :root[data-theme="dark"] .quote {
-        background: #29312d;
-        color: #edf1ee;
-        border-color: #46534b;
+      :root[data-theme="dark"] .quote-page {
+        background: #303e4d;
+        color: #c4d6e8;
+        border-color: #465b70
       }
 
-      :root[data-theme="dark"] .quote * {
-        color: #edf1ee
+      :root[data-theme="dark"] .quote-text {
+        background: #293442;
+        color: #e1e9f2
+      }
+
+      :root[data-theme="dark"] .quote-comment {
+        background: #293b35;
+        color: #c3dccb
       }
 
       .sync-version {
@@ -3707,6 +3744,16 @@
             renderNotes();
           }
 
+          function renderQuoteCard(q) {
+            const pageBadge = q.page
+              ? `<span class="quote-page">${esc(t('pageLabel'))} ${esc(q.page)}</span>`
+              : '';
+            const comment = q.comment
+              ? `<div class="quote-comment">${esc(q.comment)}</div>`
+              : '';
+            return `<div class="quote">${pageBadge}<div class="quote-text">“${esc(q.text)}”</div>${comment}</div>`;
+          }
+
           function renderNotes() {
             const notesList = $('notesList');
             if (!notesList) return;
@@ -3718,7 +3765,7 @@
             notesList.innerHTML = noteBooks.length ? noteBooks.map(b => {
               const showNotes = b.notes && (!query || [b.title, b.author, b.notes].join(' ').toLocaleLowerCase().includes(query));
               const qs = query ? b._matchingQuotes : (b.quotes || []);
-              return `<div class="panel" style="margin-bottom:12px"><b>${esc(b.title)}</b><div class="book-author">${esc(b.author||'')}</div>${showNotes?`<p>${esc(b.notes)}</p>`:''}${qs.map(q=>`<div class="quote">“${esc(q.text)}”<br><small>${q.page?`${esc(t('pageLabel'))} ${esc(q.page)}`:''} ${q.comment?'· '+esc(q.comment):''}</small></div>`).join('')}<button class="btn" data-open="${esc(b.id)}">${esc(t('openRecordBtn'))}</button></div>`;
+              return `<div class="panel" style="margin-bottom:12px"><b>${esc(b.title)}</b><div class="book-author">${esc(b.author||'')}</div>${showNotes?`<p>${esc(b.notes)}</p>`:''}${qs.map(q=>`${renderQuoteCard(q)}`).join('')}<button class="btn" data-open="${esc(b.id)}">${esc(t('openRecordBtn'))}</button></div>`;
             }).join('') : `<div class="empty"><strong>${query?esc(t('notesNoMatchTitle')):esc(t('notesEmptyTitle'))}</strong>${query?esc(t('notesNoMatchSub')):esc(t('notesEmptySub'))}</div>`;
           }
 
@@ -3789,7 +3836,7 @@
             if (!quotes.length) return `<p class="book-author">${esc(t('noQuotesYet'))}</p>`;
             return quotes.slice(0, 2).map(item => {
               const q = item.quote;
-              return `<div class="quote">“${esc(q.text)}”<br><small>${q.page?`${esc(t('pageLabel'))} ${esc(q.page)}`:''} ${q.comment?'· '+esc(q.comment):''}</small></div>`;
+              return renderQuoteCard(q);
             }).join('');
           }
 
@@ -4342,8 +4389,7 @@
               const quoteCards = visible.map(item => {
                 const q = item.quote;
                 return `<div class="panel quote-manager-item" style="padding:12px;margin:10px 0">
-                  <div class="quote">“${esc(q.text)}”</div>
-                  <small>${q.page ? `${esc(t('pageLabel'))} ${esc(q.page)}` : ''} ${q.comment ? '· ' + esc(q.comment) : ''}</small>
+                  ${renderQuoteCard(q)}
                   <div class="actions" style="margin-top:10px">
                     <button type="button" class="btn" data-edit-quote="${item.index}">${esc(t('editQuoteBtn'))}</button>
                     <button type="button" class="btn" data-delete-quote="${item.index}" style="color:var(--danger)">${esc(t('deleteQuoteBtn'))}</button>
