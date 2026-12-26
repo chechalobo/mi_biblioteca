@@ -2067,6 +2067,7 @@
         <div class="side-spacer"></div>
         <div class="side-note">
 <button type="button" class="btn" id="updateLibraryBtnSidebar" data-i18n="updateLibraryBtn" style="display:block;width:100%;margin-bottom:30px">Update missing data</button>
+<div class="sidebar-preferences" style="display:grid;gap:7px;margin-bottom:12px"><button type="button" class="btn" id="themeBtnSidebar"></button><select class="btn" id="languageBtnSidebar" aria-label="Interface language"><option value="en">English</option><option value="es">Español</option></select></div>
 <div id="adminButtonContainer" style="display:none; margin-bottom:12px;">
 
   <a href="https://console.cloud.google.com/auth/audience"
@@ -2158,7 +2159,7 @@
               </details>
             </div>
             </div>
-            <button type="button" class="btn" id="manualSortBtn" title="Ordenar manualmente">↕ Ordenar</button><div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div>
+            <button type="button" class="btn" id="manualSortBtn" title="Ordenar manualmente" data-i18n="manualSortBtn">↕ Ordenar</button><div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div>
           </div>
           <div id="libraryResultCount" class="library-result-count" aria-live="polite"></div>
           <div id="manualSortPanel" class="manual-sort-panel hidden"></div>
@@ -2181,7 +2182,7 @@
               </select><select id="searchFormatFilter" aria-label="Filter by format">
                 <option value="" data-i18n="allFormats">All formats</option>
               </select></div>
-            <div class="actions" style="margin-top:12px"><button class="btn primary" id="searchBooksBtn" data-i18n="searchBooksBtn">Search books</button><span class="status" id="searchSourceStatus" data-i18n="searchSourceDefault">Google Books first; Open Library as support</span><span class="spacer"></span>
+            <div class="scan-book-controls" style="margin-top:10px"><button type="button" class="btn" id="scanSearchIsbnBtn">📷 <span data-i18n="scanIsbnSearch">Scan ISBN</span></button><input type="file" id="scanSearchIsbnImage" accept="image/*" capture="environment" hidden><span class="muted scan-book-hint" id="scanSearchIsbnHint">Photograph the ISBN barcode to search all languages without initial filters.</span><div id="scanSearchIsbnStatus" class="status hidden" aria-live="polite"></div></div><div class="actions" style="margin-top:12px"><button class="btn primary" id="searchBooksBtn" data-i18n="searchBooksBtn">Search books</button><span class="status" id="searchSourceStatus" data-i18n="searchSourceDefault">Google Books first; Open Library as support</span><span class="spacer"></span>
               <div class="view-toggle" aria-label="Results view"><button type="button" class="btn active" id="gridViewBtn" aria-pressed="true" data-i18n-title="viewGridTitle" title="Grid view"><span data-i18n="viewGrid">▦ Grid</span></button><button type="button" class="btn" id="listViewBtn" aria-pressed="false" data-i18n-title="viewListTitle" title="List view"><span data-i18n="viewList">☷ List</span></button></div>
             </div>
           </div>
@@ -2480,6 +2481,8 @@
               allUniverses: 'All universes',
               allFormats: 'All formats',
               searchBooksBtn: 'Search books',
+              manualSortBtn: '↕ Order',
+              scanIsbnSearch: 'Scan ISBN',
               searchSourceDefault: 'Google Books first; Open Library as support',
               notesSearchPlaceholder: 'Search quotes, notes, books or authors…',
               emptyLibraryTitle: 'Your library is waiting for its first book',
@@ -2718,6 +2721,8 @@
               allUniverses: 'Todos los universos',
               allFormats: 'Todos los formatos',
               searchBooksBtn: 'Buscar libros',
+              manualSortBtn: '↕ Ordenar',
+              scanIsbnSearch: 'Escanear ISBN',
               searchSourceDefault: 'Google Books primero; Open Library como apoyo',
               notesSearchPlaceholder: 'Buscar en citas, notas, libros o autores…',
               emptyLibraryTitle: 'Tu biblioteca está esperando su primer libro',
@@ -2910,6 +2915,8 @@
             document.documentElement.dataset.theme = uiTheme;
             const themeBtn = $('themeBtn');
             if (themeBtn) themeBtn.textContent = uiTheme === 'dark' ? t('themeLight') : t('themeDark');
+            const sideThemeBtn = $('themeBtnSidebar');
+            if (sideThemeBtn) sideThemeBtn.textContent = uiTheme === 'dark' ? t('themeLight') : t('themeDark');
             const themeColor = document.querySelector('meta[name="theme-color"]');
             if (themeColor) themeColor.content = uiTheme === 'dark' ? '#171a19' : '#f7f7f5';
           }
@@ -2919,6 +2926,8 @@
             document.title = t('appName');
             const languageBtn = $('languageBtn');
             if (languageBtn) languageBtn.value = uiLanguage;
+            const sideLanguageBtn = $('languageBtnSidebar');
+            if (sideLanguageBtn) sideLanguageBtn.value = uiLanguage;
             document.querySelectorAll('[data-i18n]').forEach(el => {
               const key = el.getAttribute('data-i18n');
               if (key && I18N[uiLanguage] && I18N[uiLanguage][key] !== undefined) el.textContent = t(key);
@@ -4361,7 +4370,7 @@
             // Prefer the best-matching edition, but fill gaps from other well-matched public records.
             const patch = {};
             for (const candidate of candidates) {
-              for (const key of ['author', 'isbn', 'published', 'publisher', 'pages', 'language', 'cover', 'series', 'seriesOrder', 'universe', 'format', 'audience']) {
+              for (const key of ['title', 'author', 'isbn', 'published', 'publisher', 'pages', 'language', 'cover', 'series', 'seriesOrder', 'universe', 'format', 'audience']) {
                 const value = candidate.data[key];
                 if ((patch[key] === undefined || patch[key] === '') && value !== '' && value != null) patch[key] = value;
               }
@@ -4382,7 +4391,7 @@
               .map(x => String(x || '').trim()).filter(Boolean);
             const normalize = value => normalizeCatalogToken(value);
             const fieldLabels = {
-              author: t('lblAuthor'), series: t('lblSeries'), seriesOrder: t('lblSeriesOrder'),
+              title: t('lblTitle'), author: t('lblAuthor'), series: t('lblSeries'), seriesOrder: t('lblSeriesOrder'),
               universe: t('lblUniverse'), format: t('lblFormat'), audience: t('lblAudience'),
               isbn: t('lblIsbn'), published: t('lblPublished'), publisher: t('lblPublisher'),
               pages: t('lblPages'), language: t('lblLanguage'), cover: uiLanguage === 'es' ? 'Portada' : 'Cover',
@@ -4412,7 +4421,7 @@
             if (updateButton) updateButton.disabled = true;
             try {
               const patch = await lookupOnlineBook(currentBook);
-              const keys = Object.keys(patch).filter(key => ['author','series','seriesOrder','universe','format','audience','isbn','published','publisher','pages','language','cover','category','genre','tags'].includes(key));
+              const keys = Object.keys(patch).filter(key => ['title','author','series','seriesOrder','universe','format','audience','isbn','published','publisher','pages','language','cover','category','genre','tags'].includes(key));
               if (!keys.length) {
                 panel.innerHTML = `<div class="online-suggestion-panel">${esc(t('onlineLookupNoMatch'))}</div>`;
                 return;
@@ -4439,6 +4448,7 @@
                 }
                 const value = cleanValue(proposed);
                 if (!value) continue;
+                if (key === 'title' && current.title) continue;
                 const oldValue = current[key] || '';
                 const isSame = key === 'pages' ? Number(oldValue) === Number(value) && !!oldValue : same(oldValue, value);
                 if (!isSame) changedItems.push(key);
@@ -5076,7 +5086,9 @@ function renderSearchResults() {
               async function searchBooks() {
                 const query = $('bookQuery').value.trim();
                 if (!query) return toast(t('toastSearchEmpty'));
-                const languages = selectedSearchLanguages();
+                const isIsbnSearch = /^\d{9,13}$/.test(query.replace(/[-\s]/g, ''));
+                const languages = isIsbnSearch ? ['any'] : selectedSearchLanguages();
+                if (isIsbnSearch) ['searchGenreFilter','searchSeriesFilter','searchUniverseFilter','searchFormatFilter'].forEach(id => { if ($(id)) $(id).value = ''; });
                 if (!languages.length) return toast(t('toastSearchNoLang'));
                 $('searchResults').innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(t('searching'))}</div>`;
                 $('searchSourceStatus').textContent = t('sourceConsulting');
@@ -5087,7 +5099,8 @@ function renderSearchResults() {
                     openFailed = false;
                   const searchLanguages = languages;
                   const googleCalls = searchLanguages.map(async code => {
-                    const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=30&printType=books' + (code === 'any' ? '' : '&langRestrict=' + encodeURIComponent(code));
+                    const googleQuery = isIsbnSearch ? 'isbn:' + query.replace(/[-\s]/g, '') : query;
+                    const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(googleQuery) + '&maxResults=30&printType=books' + (code === 'any' ? '' : '&langRestrict=' + encodeURIComponent(code));
                     const r = await fetch(url);
                     if (!r.ok) throw new Error('Google Books HTTP ' + r.status);
                     const d = await r.json();
@@ -5132,8 +5145,8 @@ function renderSearchResults() {
                   };
                   const openCalls = searchLanguages.map(async code => {
                     const q = code === 'any' ? query : query + ' language:' + languageCodes[code];
-                    const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=30&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject,series,number,physical_format,audience,universe';
-                    const r = await fetch(url);
+                    const openUrl = isIsbnSearch ? 'https://openlibrary.org/search.json?isbn=' + encodeURIComponent(query.replace(/[-\s]/g, '')) + '&limit=30&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject,series,number,physical_format,audience,universe' : 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=30&fields=title,author_name,isbn,first_publish_year,publisher,number_of_pages_median,language,cover_i,subject,series,number,physical_format,audience,universe';
+                    const r = await fetch(isIsbnSearch ? openUrl : url);
                     if (!r.ok) throw new Error('Open Library HTTP ' + r.status);
                     const d = await r.json();
                     return (d.docs || []).map(v => {
@@ -5188,7 +5201,7 @@ function renderSearchResults() {
                       console.warn('Internet Archive:', error);
                     }
                   }
-                  const allowed = languages.includes('any') ? null : new Set(languages.map(code => normalizeLanguage(code)));
+                  const allowed = (isIsbnSearch || languages.includes('any')) ? null : new Set(languages.map(code => normalizeLanguage(code)));
                   const seen = new Map();
                   searchResultsData = [];
                   for (const item of [...googleResults, ...openResults, ...archiveResults]) {
@@ -5535,6 +5548,8 @@ function renderSearchResults() {
                 document.querySelectorAll('[data-page]').forEach(x => x.addEventListener('click', () => page(x.dataset.page)));
                 $('addBtn') && ($('addBtn').onclick = () => bookForm());
                 $('manualSortBtn') && ($('manualSortBtn').onclick = enterManualSortMode);
+                $('themeBtnSidebar') && ($('themeBtnSidebar').onclick = () => { uiTheme = uiTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('miBibliotecaTheme', uiTheme); applyUiTheme(); });
+                $('languageBtnSidebar') && ($('languageBtnSidebar').onchange = e => { uiLanguage = e.target.value; localStorage.setItem('miBibliotecaLanguage', uiLanguage); applyUiLanguage(); applyUiTheme(); refresh(); });
                 $('closeModal') && ($('closeModal').onclick = () => closeModal());
                 $('modalWrap') && $('modalWrap').addEventListener('click', e => {
                   if (e.target === $('modalWrap')) closeModal();
@@ -5552,6 +5567,31 @@ function renderSearchResults() {
                   }
                 });
                 $('searchBooksBtn') && ($('searchBooksBtn').onclick = searchBooks);
+                const searchScanButton = $('scanSearchIsbnBtn');
+                const searchScanInput = $('scanSearchIsbnImage');
+                if (searchScanButton && searchScanInput) {
+                  searchScanButton.onclick = () => {
+                    const status = $('scanSearchIsbnStatus');
+                    if (!('BarcodeDetector' in window)) { status.textContent = uiLanguage === 'es' ? 'Este navegador no permite escanear códigos ISBN. Introduce el ISBN en el buscador.' : 'This browser cannot scan ISBN barcodes. Enter the ISBN in the search field.'; status.classList.remove('hidden'); return; }
+                    searchScanInput.click();
+                  };
+                  searchScanInput.onchange = async () => {
+                    const file = searchScanInput.files?.[0]; if (!file) return;
+                    const status = $('scanSearchIsbnStatus'); searchScanButton.disabled = true;
+                    status.textContent = uiLanguage === 'es' ? 'Leyendo ISBN…' : 'Reading ISBN…'; status.classList.remove('hidden');
+                    try {
+                      const detector = new BarcodeDetector({formats:['ean_13']}); const bitmap = await createImageBitmap(file); let codes=[];
+                      try { codes = await detector.detect(bitmap); } finally { bitmap.close?.(); }
+                      const isbn = codes.map(c => String(c.rawValue || '').replace(/[^0-9Xx]/g,'').toUpperCase()).find(v => /^97[89]\d{10}$/.test(v) && isValidScannedIsbn(v));
+                      if (!isbn) throw new Error(uiLanguage === 'es' ? 'No se ha detectado un ISBN-13 válido. Inténtalo de nuevo.' : 'No valid ISBN-13 was detected. Please try again.');
+                      $('bookQuery').value = isbn;
+                      document.querySelectorAll('#searchLanguageOptions input').forEach(x => x.checked = x.value === 'any');
+                      updateLanguageSelectionLabel(); await searchBooks();
+                    } catch (error) { status.textContent = error.message || String(error); status.classList.remove('hidden'); }
+                    finally { searchScanButton.disabled = false; searchScanInput.value = ''; }
+                  };
+                }
+
                 $('bookQuery') && $('bookQuery').addEventListener('keydown', e => {
                   if (e.key === 'Enter') searchBooks();
                 });
