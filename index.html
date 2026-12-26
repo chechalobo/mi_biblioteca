@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.16">
+    <meta name="application-version" content="1.14.17">
     <title>My Library</title>
     <style>
       :root {
@@ -1991,6 +1991,41 @@
         }
       }
 
+    
+      /* Manual library ordering */
+      .manual-sort-panel { display:flex; flex-direction:column; gap:10px; min-height:55vh; }
+      .manual-sort-panel.hidden { display:none !important; }
+      .manual-sort-sticky { position:sticky; top:0; z-index:8; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 0; background:var(--bg); }
+      .manual-sort-search { flex:1 1 220px; min-width:150px; }
+      .manual-sort-list { display:flex; flex-direction:column; gap:5px; }
+      .manual-sort-row { display:flex; align-items:center; gap:10px; padding:7px 9px; border:1px solid var(--line); border-radius:10px; background:var(--panel); min-width:0; }
+      .manual-sort-row.dragging { opacity:.45; }
+      .manual-sort-row.drop-target { outline:2px solid var(--accent); }
+      .manual-sort-grip { cursor:grab; touch-action:none; color:var(--muted); flex:0 0 auto; font-size:20px; user-select:none; }
+      .manual-sort-cover { width:34px; height:48px; object-fit:cover; border-radius:4px; flex:0 0 auto; }
+      .manual-sort-book { flex:1; min-width:0; }
+      .manual-sort-title { font-size:13px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .manual-sort-author { color:var(--muted); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .manual-sort-menu { position:relative; flex:0 0 auto; }
+      .manual-sort-menu > summary { list-style:none; cursor:pointer; padding:7px 9px; border:1px solid var(--line); border-radius:8px; }
+      .manual-sort-menu > summary::-webkit-details-marker { display:none; }
+      .manual-sort-menu-items { position:absolute; right:0; top:calc(100% + 4px); z-index:15; min-width:170px; padding:5px; border:1px solid var(--line); border-radius:10px; background:var(--panel); box-shadow:0 8px 24px #0002; display:flex; flex-direction:column; }
+      .manual-sort-menu-items button { border:0; background:transparent; color:var(--ink); text-align:left; padding:9px; border-radius:6px; }
+      .manual-sort-menu-items button:hover { background:var(--surface,rgba(127,127,127,.15)); }
+      .manual-sort-status { color:var(--muted); font-size:12px; }
+      .quote-comment-editor { min-height:150px; height:150px; resize:vertical; width:100%; box-sizing:border-box; line-height:1.5; }
+      .save-auth-recovery { margin:12px 0; padding:14px; border:1px solid var(--accent); border-radius:12px; background:var(--panel); }
+      .save-auth-recovery-floating { position:fixed; z-index:10000; left:50%; bottom:18px; transform:translateX(-50%); width:min(520px,calc(100vw - 28px)); margin:0; box-shadow:0 12px 40px #0005; }
+      .save-auth-recovery p { margin:0 0 10px; font-size:13px; }
+      #libraryPage.manual-sort-active > .library-toolbar,
+      #libraryPage.manual-sort-active > #libraryResultCount,
+      #libraryPage.manual-sort-active > #bookGrid { display:none !important; }
+      @media(max-width:600px) {
+        .manual-sort-sticky { top:0; }
+        .manual-sort-row { gap:7px; padding:6px; }
+        .manual-sort-cover { width:30px; height:43px; }
+      }
+
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -2100,9 +2135,10 @@
               </details>
             </div>
             </div>
-            <div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div>
+            <button type="button" class="btn" id="manualSortBtn" title="Ordenar manualmente">↕ Ordenar</button><div class="view-toggle" aria-label="Library view"><button type="button" class="btn active" id="libraryGridBtn" aria-pressed="true" data-i18n="viewGrid">▦ Grid</button><button type="button" class="btn" id="libraryListBtn" aria-pressed="false" data-i18n="viewList">☷ List</button></div>
           </div>
           <div id="libraryResultCount" class="library-result-count" aria-live="polite"></div>
+          <div id="manualSortPanel" class="manual-sort-panel hidden"></div>
           <div id="bookGrid" class="grid bookshelf"></div>
         </section>
         <section id="searchPage" class="hidden">
@@ -2349,6 +2385,9 @@
             searchResultsData = [],
             searchViewMode = 'grid',
             libraryViewMode = 'grid',
+            manualSortMode = false,
+            manualSortUndoStack = [],
+            manualSortSaving = false,
             authInProgress = false;
           const I18N = {
             en: {
@@ -2961,7 +3000,10 @@
               try {
                 body = await r.text();
               } catch (_) {}
-              throw new Error(t('errDriveStatus', r.status, authStage, body.slice(0, 350) || r.statusText));
+              const error = new Error(t('errDriveStatus', r.status, authStage, body.slice(0, 350) || r.statusText));
+              error.status = r.status;
+              error.responseBody = body;
+              throw error;
             }
             if (r.status === 204) return null;
             const ct = r.headers.get('content-type') || '';
@@ -3155,27 +3197,93 @@
             });
             lastBackupDate = today;
           }
+          function isGoogleAuthorizationError(error) {
+            if (!error) return false;
+            if (error.status === 401) return true;
+            if (error.status === 403 && /invalidCredentials|authError|expired|Invalid authentication/i.test(error.responseBody || error.message || '')) return true;
+            return false;
+          }
+
+          function requestSaveReauthentication() {
+            return new Promise(resolve => {
+              const modalIsOpen = $('modalWrap') && !$('modalWrap').classList.contains('hidden');
+              const host = modalIsOpen ? $('modalContent') : (manualSortMode ? $('manualSortPanel') : document.body);
+              if (!host) return resolve(false);
+              host.querySelector('.save-auth-recovery')?.remove();
+              const panel = document.createElement('div');
+              panel.className = 'save-auth-recovery' + (!modalIsOpen && !manualSortMode ? ' save-auth-recovery-floating' : '');
+              panel.innerHTML = `<p><strong>${uiLanguage === 'es' ? 'La sesión de Google ha caducado.' : 'Your Google session has expired.'}</strong><br>${uiLanguage === 'es' ? 'Tus cambios siguen conservados en esta pantalla. Vuelve a conectar con Google para reintentar el guardado.' : 'Your changes are preserved on this screen. Reconnect to Google to retry saving.'}</p><div class="actions"><button type="button" class="btn primary">${uiLanguage === 'es' ? 'Volver a conectar con Google' : 'Reconnect to Google'}</button><button type="button" class="btn" data-cancel>${uiLanguage === 'es' ? 'Ahora no' : 'Not now'}</button></div>`;
+              host.prepend(panel);
+              const button = panel.querySelector('button');
+              panel.querySelector('[data-cancel]').onclick = () => { panel.remove(); resolve(false); };
+              button.onclick = () => {
+                button.disabled = true;
+                button.textContent = uiLanguage === 'es' ? 'Conectando…' : 'Connecting…';
+                const rememberedAccount = (localStorage.getItem('miBibliotecaLastAuthorizedAccount') || '').trim();
+                try {
+                  tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: GOOGLE_CLIENT_ID.trim(),
+                    scope: 'openid email profile https://www.googleapis.com/auth/drive.file',
+                    callback: response => {
+                      if (response.error || !response.access_token) {
+                        button.disabled = false;
+                        button.textContent = uiLanguage === 'es' ? 'Volver a conectar con Google y reintentar' : 'Reconnect to Google and retry';
+                        toast(t('toastAuthFailed') + (response.error || t('toastAuthNoToken')));
+                        return;
+                      }
+                      accessToken = response.access_token;
+                      panel.remove();
+                      resolve(true);
+                    }
+                  });
+                  tokenClient.requestAccessToken({
+                    prompt: 'select_account',
+                    ...(rememberedAccount ? { login_hint: rememberedAccount } : {})
+                  });
+                } catch (error) {
+                  button.disabled = false;
+                  button.textContent = uiLanguage === 'es' ? 'Volver a conectar con Google y reintentar' : 'Reconnect to Google and retry';
+                  toast(t('toastAuthInitError', error.message || error));
+                }
+              };
+            });
+          }
+
           async function saveData() {
             if (!accessToken || !dataFileId) throw new Error(t('errNoDriveConnection'));
-            setSync(t('saving'));
-            authStage = 'saving changes to biblioteca.json';
-            await createDailyBackup();
-            const updatedAt = new Date().toISOString();
-            const payload = JSON.stringify({
-              version: 1,
-              updatedAt,
-              lastBackupDate,
-              books
-            }, null, 2);
-            await api(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(dataFileId)}?uploadType=media`, {
-              method: 'PATCH',
-              headers: {
-                'Content-Type': 'application/json'
-              },
-              body: payload
-            });
-            lastModifiedAt = updatedAt;
-            setSync(t('savedToDrive'), true);
+            let authorizationRetryUsed = false;
+            while (true) {
+              try {
+                setSync(t('saving'));
+                authStage = 'saving changes to biblioteca.json';
+                await createDailyBackup();
+                const updatedAt = new Date().toISOString();
+                const payload = JSON.stringify({
+                  version: 1,
+                  updatedAt,
+                  lastBackupDate,
+                  books
+                }, null, 2);
+                await api(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(dataFileId)}?uploadType=media`, {
+                  method: 'PATCH',
+                  headers: {
+                    'Content-Type': 'application/json'
+                  },
+                  body: payload
+                });
+                lastModifiedAt = updatedAt;
+                setSync(t('savedToDrive'), true);
+                return;
+              } catch (error) {
+                if (!authorizationRetryUsed && isGoogleAuthorizationError(error)) {
+                  authorizationRetryUsed = true;
+                  setSync(uiLanguage === 'es' ? 'Autenticación necesaria' : 'Authentication required');
+                  const reconnected = await requestSaveReauthentication();
+                  if (reconnected) continue;
+                }
+                throw error;
+              }
+            }
           }
 
           function coverHtml(book, cls = 'cover') {
@@ -3646,9 +3754,9 @@
             const input = $(prefix + 'Search');
             const options = $(prefix + 'Options');
             const selected = container.dataset.value || '';
-            const query = input.value.trim().toLocaleLowerCase();
+            const query = input.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
             summary.textContent = selected || t(allLabel);
-            const visible = values.filter(x => x.toLocaleLowerCase().includes(query));
+            const visible = values.filter(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().includes(query));
             options.innerHTML = `<button type="button" class="searchable-filter-option" data-value="">${esc(t(allLabel))}</button>` + visible.map(x => `<button type="button" class="searchable-filter-option" data-value="${esc(x)}">${esc(x)}</button>`).join('');
             if (!container.dataset.bound) {
               input.oninput = () => {
@@ -3718,7 +3826,218 @@
             });
           }
 
+          function manualSortUnits() {
+            const groups = new Map();
+            books.forEach((book, index) => {
+              const series = String(extractLegacyMetadata(book).series || '').trim();
+              const key = series ? 'series:' + series.toLocaleLowerCase() : 'book:' + book.id;
+              if (!groups.has(key)) groups.set(key, { key, series: !!series, firstIndex: index, books: [] });
+              groups.get(key).books.push({ book, index });
+            });
+            return [...groups.values()].sort((a,b) => a.firstIndex - b.firstIndex).map(group => {
+              if (group.series) {
+                group.books.sort((a,b) => {
+                  const n = value => {
+                    const m = String(value ?? '').trim().match(/-?\d+(?:[.,]\d+)?/);
+                    return m ? Number(m[0].replace(',', '.')) : null;
+                  };
+                  const x=n(a.book.seriesOrder), y=n(b.book.seriesOrder);
+                  if (x !== null && y !== null && x !== y) return x-y;
+                  if (x !== null && y === null) return -1;
+                  if (x === null && y !== null) return 1;
+                  return a.index-b.index;
+                });
+              }
+              return { ...group, items: group.books.map(x => x.book) };
+            });
+          }
+
+          function renderManualSortPanel() {
+            const panel = $('manualSortPanel');
+            if (!panel) return;
+            const query = (panel.querySelector('#manualSortSearch')?.value || '').trim().toLocaleLowerCase();
+            const units = manualSortUnits();
+            const visible = units.flatMap(unit => unit.items.filter(book =>
+              [book.title, book.author].join(' ').toLocaleLowerCase().includes(query)
+            ).map(book => ({ book, unitKey: unit.key })));
+            const es = uiLanguage === 'es';
+            const searchPlaceholder = es ? 'Buscar por título o autor…' : 'Search by title or author…';
+            const exitLabel = es ? 'Salir' : 'Exit';
+            const undoLabel = es ? 'Deshacer' : 'Undo';
+            const status = es ? `${books.length} libros · Orden personalizado` : `${books.length} books · Custom order`;
+            const rows = visible.map(({book,unitKey}) => `<div class="manual-sort-row" draggable="true" data-sort-book="${esc(book.id)}" data-sort-unit="${esc(unitKey)}">
+              <span class="manual-sort-grip" title="${es ? 'Arrastrar para ordenar' : 'Drag to reorder'}" aria-label="${es ? 'Arrastrar' : 'Drag'}">⠿</span>
+              ${book.cover ? `<img class="manual-sort-cover" src="${esc(book.cover)}" alt="">` : `<div class="manual-sort-cover" style="display:grid;place-items:center;background:var(--surface,rgba(127,127,127,.15))">▤</div>`}
+              <div class="manual-sort-book"><div class="manual-sort-title">${esc(book.title || '')}</div><div class="manual-sort-author">${esc(book.author || '')}</div></div>
+              <details class="manual-sort-menu"><summary aria-label="${es ? 'Acciones' : 'Actions'}">⋮</summary><div class="manual-sort-menu-items">
+                <button type="button" data-sort-action="first" data-sort-book="${esc(book.id)}">${es ? 'Enviar al principio' : 'Move to top'}</button>
+                <button type="button" data-sort-action="up" data-sort-book="${esc(book.id)}">${es ? 'Subir' : 'Move up'}</button>
+                <button type="button" data-sort-action="down" data-sort-book="${esc(book.id)}">${es ? 'Bajar' : 'Move down'}</button>
+                <button type="button" data-sort-action="last" data-sort-book="${esc(book.id)}">${es ? 'Enviar al final' : 'Move to bottom'}</button>
+              </div></details>
+            </div>`).join('');
+            panel.innerHTML = `<div class="manual-sort-sticky">
+              <input id="manualSortSearch" class="manual-sort-search" type="search" placeholder="${searchPlaceholder}" value="${esc(panel.querySelector('#manualSortSearch')?.value || '')}" aria-label="${searchPlaceholder}">
+              <button type="button" class="btn" id="manualSortUndo" ${manualSortUndoStack.length ? '' : 'disabled'}>${undoLabel}</button>
+              <button type="button" class="btn primary" id="manualSortExit">${exitLabel} ×</button>
+              <span class="manual-sort-status">${status}</span>
+            </div><div class="manual-sort-list">${rows || `<div class="empty">${es ? 'No hay libros que coincidan.' : 'No matching books.'}</div>`}</div>`;
+            panel.querySelector('#manualSortSearch').addEventListener('input', () => {
+              const value = panel.querySelector('#manualSortSearch').value;
+              renderManualSortPanel();
+              const input = panel.querySelector('#manualSortSearch');
+              input.focus();
+              input.setSelectionRange(value.length, value.length);
+            });
+            panel.querySelector('#manualSortExit').onclick = () => {
+              manualSortMode = false;
+              $('libraryPage')?.classList.remove('manual-sort-active');
+              panel.classList.add('hidden');
+              render();
+            };
+            panel.querySelector('#manualSortUndo').onclick = undoManualSort;
+            panel.querySelectorAll('[data-sort-action]').forEach(button => {
+              button.onclick = () => {
+                const details = button.closest('details');
+                if (details) details.open = false;
+                moveManualSortBook(button.dataset.sortBook, button.dataset.sortAction);
+              };
+            });
+            let draggedId = null;
+            panel.querySelectorAll('.manual-sort-row').forEach(row => {
+              row.addEventListener('dragstart', event => {
+                draggedId = row.dataset.sortBook;
+                row.classList.add('dragging');
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', draggedId);
+              });
+              row.addEventListener('dragend', () => {
+                draggedId = null;
+                row.classList.remove('dragging');
+                panel.querySelectorAll('.drop-target').forEach(x => x.classList.remove('drop-target'));
+              });
+              row.addEventListener('dragover', event => {
+                if (!draggedId || draggedId === row.dataset.sortBook) return;
+                event.preventDefault();
+                row.classList.add('drop-target');
+              });
+              row.addEventListener('dragleave', () => row.classList.remove('drop-target'));
+              row.addEventListener('drop', event => {
+                event.preventDefault();
+                row.classList.remove('drop-target');
+                const fromId = draggedId || event.dataTransfer.getData('text/plain');
+                if (fromId && fromId !== row.dataset.sortBook) moveManualSortBook(fromId, 'before', row.dataset.sortBook);
+              });
+              const grip = row.querySelector('.manual-sort-grip');
+              if (grip) {
+                grip.addEventListener('pointerdown', event => {
+                  if (event.pointerType === 'mouse') return;
+                  draggedId = row.dataset.sortBook;
+                  grip.setPointerCapture?.(event.pointerId);
+                  row.classList.add('dragging');
+                  event.preventDefault();
+                });
+                grip.addEventListener('pointermove', event => {
+                  if (!draggedId || event.pointerType === 'mouse') return;
+                  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.manual-sort-row');
+                  panel.querySelectorAll('.drop-target').forEach(x => x.classList.remove('drop-target'));
+                  if (target && target.dataset.sortBook !== draggedId) target.classList.add('drop-target');
+                });
+                grip.addEventListener('pointerup', event => {
+                  if (!draggedId || event.pointerType === 'mouse') return;
+                  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.manual-sort-row');
+                  const from = draggedId;
+                  draggedId = null;
+                  row.classList.remove('dragging');
+                  panel.querySelectorAll('.drop-target').forEach(x => x.classList.remove('drop-target'));
+                  if (target && target.dataset.sortBook !== from) moveManualSortBook(from, 'before', target.dataset.sortBook);
+                });
+                grip.addEventListener('pointercancel', () => {
+                  draggedId = null;
+                  row.classList.remove('dragging');
+                  panel.querySelectorAll('.drop-target').forEach(x => x.classList.remove('drop-target'));
+                });
+              }
+            });
+          }
+
+          async function persistManualSort(previous) {
+            if (manualSortSaving) return;
+            manualSortSaving = true;
+            manualSortUndoStack.push(previous);
+            if (manualSortUndoStack.length > 30) manualSortUndoStack.shift();
+            try {
+              await saveData();
+              renderManualSortPanel();
+            } catch (error) {
+              books = previous.map(book => book);
+              manualSortUndoStack.pop();
+              renderManualSortPanel();
+              toast(error.message);
+            } finally {
+              manualSortSaving = false;
+            }
+          }
+
+          async function moveManualSortBook(bookId, action, targetBookId) {
+            if (manualSortSaving) return;
+            const previous = books.slice();
+            const units = manualSortUnits();
+            const sourceIndex = units.findIndex(unit => unit.items.some(book => book.id === bookId));
+            if (sourceIndex < 0) return;
+            if (action === 'before') {
+              const targetOriginalIndex = units.findIndex(item => item.items.some(book => book.id === targetBookId));
+              if (targetOriginalIndex === sourceIndex) return;
+            }
+            const [unit] = units.splice(sourceIndex, 1);
+            let targetIndex = sourceIndex;
+            if (action === 'first') targetIndex = 0;
+            else if (action === 'last') targetIndex = units.length;
+            else if (action === 'up') targetIndex = Math.max(0, sourceIndex - 1);
+            else if (action === 'down') targetIndex = Math.min(units.length, sourceIndex + 1);
+            else if (action === 'before') {
+              const targetUnitIndex = units.findIndex(item => item.items.some(book => book.id === targetBookId));
+              targetIndex = targetUnitIndex < 0 ? units.length : targetUnitIndex;
+            }
+            units.splice(targetIndex, 0, unit);
+            const nextBooks = units.flatMap(item => item.items);
+            if (nextBooks.every((book,index) => books[index]?.id === book.id)) return;
+            books = nextBooks;
+            await persistManualSort(previous);
+          }
+
+          async function undoManualSort() {
+            if (manualSortSaving || !manualSortUndoStack.length) return;
+            manualSortSaving = true;
+            const current = books.slice();
+            const previous = manualSortUndoStack.pop();
+            books = previous.slice();
+            try {
+              await saveData();
+              renderManualSortPanel();
+            } catch (error) {
+              books = current;
+              manualSortUndoStack.push(previous);
+              renderManualSortPanel();
+              toast(error.message);
+            } finally {
+              manualSortSaving = false;
+            }
+          }
+
+          function enterManualSortMode() {
+            manualSortMode = true;
+            manualSortUndoStack = [];
+            $('libraryPage')?.classList.add('manual-sort-active');
+            $('manualSortPanel')?.classList.remove('hidden');
+            renderManualSortPanel();
+          }
+
           function render() {
+            if (manualSortMode) {
+              renderManualSortPanel();
+              return;
+            }
             refreshLibraryFilterOptions();
             const grid = $('bookGrid');
             if (!grid) return;
@@ -4229,9 +4548,11 @@
             }
             document.querySelectorAll('.category-choice').forEach(x => x.addEventListener('change', updateCategoryPicker));
             $('categorySearchInput').addEventListener('input', e => {
-              const q = e.target.value.trim().toLocaleLowerCase();
+              const q = e.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
               document.querySelectorAll('#categoryPickerOptions label').forEach(label => {
-                label.style.display = label.dataset.categoryLabel.includes(q) ? 'flex' : 'none';
+                const value = (label.dataset.categoryLabel || label.textContent || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+                label.hidden = !value.includes(q);
+                label.style.display = label.hidden ? 'none' : 'flex';
               });
             });
             $('addCustomCategory').onclick = () => {
@@ -4258,9 +4579,12 @@
             updateCategoryPicker();
             document.querySelectorAll('.genre-choice').forEach(x => x.addEventListener('change', updateGenrePicker));
             $('genreSearchInput').addEventListener('input', e => {
-              const q = e.target.value.trim().toLowerCase();
-              document.querySelectorAll('.genre-picker-options label').forEach(label => {
-                label.style.display = label.dataset.genreLabel.includes(q) ? 'flex' : 'none';
+              const q = e.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+              const options = $('genrePickerSummary')?.parentElement.querySelector('.genre-picker-options');
+              options?.querySelectorAll('label').forEach(label => {
+                const value = (label.dataset.genreLabel || label.textContent || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+                label.hidden = !value.includes(q);
+                label.style.display = label.hidden ? 'none' : 'flex';
               });
             });
             $('addCustomGenre').onclick = () => {
@@ -4284,9 +4608,11 @@
             updateGenrePicker();
             document.querySelectorAll('.tag-choice').forEach(x => x.addEventListener('change', updateTagPicker));
             $('tagSearchInput').addEventListener('input', e => {
-              const q = e.target.value.trim().toLocaleLowerCase();
+              const q = e.target.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
               document.querySelectorAll('#tagPickerOptions label').forEach(label => {
-                label.style.display = label.dataset.tagLabel.includes(q) ? 'flex' : 'none';
+                const value = (label.dataset.tagLabel || label.textContent || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+                label.hidden = !value.includes(q);
+                label.style.display = label.hidden ? 'none' : 'flex';
               });
             });
             $('addCustomTag').onclick = () => {
@@ -4377,12 +4703,21 @@
 
             if (b.id) $('deleteBook').onclick = async () => {
               if (!confirm(t('confirmDeleteBook'))) return;
+              const previousBooks = books.slice();
+              const deleteButton = $('deleteBook');
+              if (deleteButton) deleteButton.disabled = true;
               books = books.filter(x => x.id !== b.id);
-              bookFormDirty = false;
-              closeModal(true);
-              render();
-              await saveData();
-              toast(t('toastBookDeleted'));
+              try {
+                await saveData();
+                bookFormDirty = false;
+                closeModal(true);
+                render();
+                toast(t('toastBookDeleted'));
+              } catch (error) {
+                books = previousBooks;
+                if (deleteButton?.isConnected) deleteButton.disabled = false;
+                toast(error.message);
+              }
             };
           }
 
@@ -4487,9 +4822,9 @@
                   <label>${esc(t('quotePageLabel'))}</label>
                   <input name="page" value="${esc(original.page || '')}" placeholder="${esc(t('quotePagePlaceholder'))}">
                 </div>
-                <div class="field">
+                <div class="field full">
                   <label>${esc(t('quoteCommentLabel'))}</label>
-                  <input name="comment" value="${esc(original.comment || '')}" placeholder="${esc(t('quoteCommentPlaceholder'))}">
+                  <textarea class="quote-comment-editor" name="comment" placeholder="${esc(t('quoteCommentPlaceholder'))}">${esc(original.comment || '')}</textarea>
                 </div>
               </div>
               <div class="actions" style="justify-content:flex-end;margin-top:18px">
@@ -5077,6 +5412,7 @@ function renderSearchResults() {
                 }
                 document.querySelectorAll('[data-page]').forEach(x => x.addEventListener('click', () => page(x.dataset.page)));
                 $('addBtn') && ($('addBtn').onclick = () => bookForm());
+                $('manualSortBtn') && ($('manualSortBtn').onclick = enterManualSortMode);
                 $('closeModal') && ($('closeModal').onclick = () => closeModal());
                 $('modalWrap') && $('modalWrap').addEventListener('click', e => {
                   if (e.target === $('modalWrap')) closeModal();
