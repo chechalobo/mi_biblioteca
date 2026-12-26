@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.18">
+    <meta name="application-version" content="1.14.19">
     <title>My Library</title>
     <style>
       :root {
@@ -1724,6 +1724,24 @@
       .bookshelf.list-mode .book .book-series,
       .bookshelf.list-mode .book .universe-badge,
       .bookshelf.list-mode .book .format-badge { display: none; }
+
+      /* Normalize library-list badges: same typography and height, while preserving each badge palette. */
+      .bookshelf .book .list-fields .tag,
+      .bookshelf .book .list-fields .genre-badge {
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        height: 22px;
+        min-height: 22px;
+        padding-top: 0;
+        padding-bottom: 0;
+        font-size: 11px;
+        line-height: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+      }
 
       /* Distinct badge palettes: category, genre and user tags */
       .bookshelf .book .category-chip { background: #dcefe4; color: #20583b; border: 1px solid #b7d9c4; }
