@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f7f5">
-    <meta name="application-version" content="1.14.19">
+    <meta name="application-version" content="1.14.20">
     <title>My Library</title>
     <style>
       :root {
@@ -2045,7 +2045,11 @@
         .manual-sort-cover { width:30px; height:43px; }
       }
 
-    </style>
+    
+      .scan-book-controls { display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+      .scan-book-hint { font-size:12px; }
+      #scanBookStatus { margin-top:8px; }
+</style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>
@@ -4509,6 +4513,19 @@
             }
           }
 
+          function isValidScannedIsbn(value) {
+            const isbn = String(value || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+            if (/^\d{13}$/.test(isbn)) {
+              const sum = [...isbn.slice(0, 12)].reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0);
+              return (10 - sum % 10) % 10 === Number(isbn[12]);
+            }
+            if (/^\d{9}[\dX]$/.test(isbn)) {
+              const sum = [...isbn].reduce((total, digit, index) => total + (digit === 'X' ? 10 : Number(digit)) * (10 - index), 0);
+              return sum % 11 === 0;
+            }
+            return false;
+          }
+
           function bookForm(b = {}) {
             bookFormDirty = false;
             activeBookId = b.id || null;
@@ -4557,7 +4574,7 @@
             openModal(title, `<form id="bookForm"><div class="detail-layout"><div><div id="coverEditorTrigger" class="cover-editor-trigger"
        title="Editar portada" style="cursor:pointer">
     ${coverHtml(b,'detail-cover')}
-  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><div class="field full"><button type="button" class="btn" id="updateBookFromInternet">↻ ${esc(t('updateFromInternetBtn'))}</button><div id="onlineUpdatePreview"></div></div><button type="button" class="btn more-fields-toggle" id="moreFieldsToggle" aria-expanded="false">${esc(t('showMoreFields'))}</button><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${categoryPickerHtml(BookMetadata.normalize(b).category, b)}${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${canonicalStatus(b.status)===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${canonicalStatus(b.status)===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||canonicalStatus(b.status)===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><div class="actions" style="justify-content:flex-start;gap:8px;margin-top:8px"><button type="button" class="btn primary" id="addQuoteFromBook" ${b.id ? '' : 'disabled title="Save the book first to add quotes"'}>＋ ${esc(t('addQuoteBtn'))}</button>${(b.quotes||[]).length ? `<button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button>` : ''}</div><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
+  </div><input type="hidden" name="cover" value="${esc(b.cover || '')}"></div><div class="field full"><div class="scan-book-controls"><button type="button" class="btn" id="scanBookFromCamera">📷 ${uiLanguage === 'es' ? 'Fotografiar portada o ISBN' : 'Photograph cover or ISBN'}</button><input type="file" id="scanBookImage" accept="image/*" capture="environment" hidden><span class="muted scan-book-hint">${uiLanguage === 'es' ? 'Reconoce el texto de la portada o el ISBN. Revisa los datos antes de buscar.' : 'Recognizes cover text or ISBN. Review the details before searching.'}</span></div><div id="scanBookStatus" class="online-suggestion-panel hidden" aria-live="polite"></div><button type="button" class="btn" id="updateBookFromInternet" style="margin-top:8px">↻ ${esc(t('updateFromInternetBtn'))}</button><div id="onlineUpdatePreview"></div></div><button type="button" class="btn more-fields-toggle" id="moreFieldsToggle" aria-expanded="false">${esc(t('showMoreFields'))}</button><div class="fields"><div class="field full"><label>${esc(t('lblTitle'))}</label><input name="title" required value="${esc(b.title)}"></div><div class="field full"><label>${esc(t('lblAuthor'))}</label><input name="author" value="${esc(b.author)}"></div><div class="field full"><label>${esc(t('lblSeries'))}</label><input name="series" value="${esc(extractLegacyMetadata(b).series)}" placeholder="${esc(t('phSeries'))}"></div><div class="field"><label>${esc(t('lblSeriesOrder'))}</label><input name="seriesOrder" value="${esc(b.seriesOrder||'')}" placeholder="${esc(t('phSeriesOrder'))}"><small class="muted">${esc(t('hintSeriesOrder'))}</small></div><div class="field"><label>${esc(t('lblUniverse'))}</label><input name="universe" value="${esc(extractLegacyMetadata(b).universe)}" placeholder="${esc(t('phUniverse'))}"></div><div class="field"><label>${esc(t('lblFormat'))}</label><input name="format" value="${esc(extractLegacyMetadata(b).format)}" placeholder="${esc(t('phFormat'))}"></div><div class="field"><label>${esc(t('lblAudience'))}</label><input name="audience" value="${esc(extractLegacyMetadata(b).audience)}" placeholder="${esc(t('phAudience'))}"></div><div class="field"><label>${esc(t('lblIsbn'))}</label><input name="isbn" value="${esc(b.isbn)}"></div><div class="field"><label>${esc(t('lblPublished'))}</label><input name="published" value="${esc(b.published)}"></div><div class="field"><label>${esc(t('lblPublisher'))}</label><input name="publisher" value="${esc(b.publisher)}"></div><div class="field"><label>${esc(t('lblPages'))}</label><input name="pages" type="number" min="0" value="${esc(b.pages)}"></div><div class="field"><label>${esc(t('lblLanguage'))}</label><select name="language">${langOptions.map(([code,label])=>`<option value="${code}" ${normalizeLanguage(b.language)===code?'selected':''}>${esc(label)}</option>`).join('')}</select></div>${categoryPickerHtml(BookMetadata.normalize(b).category, b)}${genrePickerHtml(cleanGenres([b.genre]))}${tagPickerHtml(b.tags, b)}<div class="field"><label>${esc(t('lblStatus'))}</label><select name="status"><option value="${esc(statusRead)}" ${canonicalStatus(b.status)===statusRead?'selected':''}>${esc(t('statusRead'))}</option><option value="${esc(statusReading)}" ${canonicalStatus(b.status)===statusReading?'selected':''}>${esc(t('statusReading'))}</option><option value="${esc(statusPending)}" ${!b.status||canonicalStatus(b.status)===statusPending?'selected':''}>${esc(t('statusPending'))}</option></select></div><div class="field"><label>${esc(t('lblYearRead'))}</label><input name="yearRead" type="number" min="0" max="2100" step="1" inputmode="numeric" value="${esc(b.yearRead || '')}" placeholder="${esc(t('lblYearRead'))}"></div><div class="field"><label>${esc(t('lblRating'))}</label><select name="rating"><option value="">${esc(t('ratingNone'))}</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(b.rating)===n?'selected':''}>${n} / 5</option>`).join('')}</select></div><div class="field full"><label>${esc(t('lblNotes'))}</label><textarea name="notes" placeholder="${esc(t('phNotes'))}">${esc(b.notes)}</textarea></div></div></div><h3 class="section-title">${esc(t('sectionQuotes'))}</h3><div id="quotePreview">${renderQuotePreview(b)}</div><div class="actions" style="justify-content:flex-start;gap:8px;margin-top:8px"><button type="button" class="btn primary" id="addQuoteFromBook" ${b.id ? '' : 'disabled title="Save the book first to add quotes"'}>＋ ${esc(t('addQuoteBtn'))}</button>${(b.quotes||[]).length ? `<button type="button" class="btn" id="manageQuotes">${esc(t('manageQuotesBtn', (b.quotes||[]).length))}</button>` : ''}</div><div class="actions" style="justify-content:space-between;margin-top:22px">${b.id?`<button type="button" class="btn" id="deleteBook" style="color:var(--danger)">${esc(t('deleteBookBtn'))}</button>`:'<span></span>'}<button class="btn primary" type="submit">${esc(t('saveToDriveBtn'))}</button></div></form>`);
             const form = $('bookForm');
             form.addEventListener('input', () => { bookFormDirty = true; });
             form.addEventListener('change', () => { bookFormDirty = true; });
@@ -4746,6 +4763,108 @@
               });
             };
             $('updateBookFromInternet').onclick = () => previewBookInternetUpdate(b);
+            const scanBookButton = $('scanBookFromCamera');
+            const scanBookInput = $('scanBookImage');
+            const scanBookStatus = $('scanBookStatus');
+            if (scanBookButton && scanBookInput) {
+              scanBookButton.onclick = () => scanBookInput.click();
+              scanBookInput.onchange = async () => {
+                const imageFile = scanBookInput.files?.[0];
+                if (!imageFile) return;
+                const setScanStatus = (message, show = true) => {
+                  if (!scanBookStatus) return;
+                  scanBookStatus.textContent = message;
+                  scanBookStatus.classList.toggle('hidden', !show);
+                };
+                scanBookButton.disabled = true;
+                setScanStatus(uiLanguage === 'es' ? 'Analizando imagen…' : 'Analyzing image…');
+                try {
+                  let detectedIsbn = '';
+                  if ('BarcodeDetector' in window) {
+                    try {
+                      const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+                      const bitmap = await createImageBitmap(imageFile);
+                      const codes = await detector.detect(bitmap);
+                      bitmap.close?.();
+                      for (const code of codes) {
+                        const digits = String(code.rawValue || '').replace(/[^0-9Xx]/g, '');
+                        if (isValidScannedIsbn(digits)) { detectedIsbn = digits; break; }
+                        if (digits.length === 13 && digits.startsWith('978')) {
+                          const candidate = digits.slice(0, 12);
+                          const sum = [...candidate].reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0);
+                          const check = (10 - sum % 10) % 10;
+                          if (check === Number(digits[12])) { detectedIsbn = digits; break; }
+                        }
+                      }
+                    } catch (barcodeError) { console.info('Barcode detection unavailable for this image:', barcodeError); }
+                  }
+                  if (!window.Tesseract) {
+                    await new Promise((resolve, reject) => {
+                      const existing = document.querySelector('script[data-tesseract-loader]');
+                      if (existing) {
+                        if (window.Tesseract) return resolve();
+                        existing.addEventListener('load', resolve, { once: true });
+                        existing.addEventListener('error', reject, { once: true });
+                        return;
+                      }
+                      const script = document.createElement('script');
+                      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                      script.async = true;
+                      script.dataset.tesseractLoader = 'true';
+                      script.onload = resolve;
+                      script.onerror = () => reject(new Error(uiLanguage === 'es' ? 'No se pudo cargar el reconocedor OCR. Comprueba tu conexión.' : 'Could not load OCR. Check your connection.'));
+                      document.head.appendChild(script);
+                    });
+                  }
+                  const worker = await Tesseract.createWorker(uiLanguage === 'es' ? 'spa+eng' : 'eng');
+                  let ocr;
+                  try { ocr = await worker.recognize(imageFile); }
+                  finally { await worker.terminate(); }
+                  const rawText = String(ocr?.data?.text || '').replace(/\r/g, '\n');
+                  const lines = rawText.split('\n').map(line => line.replace(/\s+/g, ' ').trim()).filter(line => line.length > 1);
+                  if (!detectedIsbn) {
+                    const candidates = [...rawText.matchAll(/(?:97[89][\s-]?)?(?:\d[\s-]?){9,12}[\dXx]/g)].map(match => match[0].replace(/[^0-9Xx]/g, ''));
+                    detectedIsbn = candidates.find(isValidScannedIsbn) || '';
+                  }
+                  const cleanedLines = lines.filter(line => !/isbn|copyright|www\.|https?:|printed in|impreso en|\b\d{9,13}\b/i.test(line) && !/^\W*[\d\W]+$/.test(line));
+                  const titleInput = $('bookForm')?.elements.namedItem('title');
+                  const authorInput = $('bookForm')?.elements.namedItem('author');
+                  const isbnInput = $('bookForm')?.elements.namedItem('isbn');
+                  let suggestedTitle = '';
+                  let suggestedAuthor = '';
+                  if (cleanedLines.length) {
+                    suggestedTitle = cleanedLines[0].replace(/^[\W_]+|[\W_]+$/g, '').trim();
+                    if (cleanedLines.length > 1) suggestedAuthor = cleanedLines[1].replace(/^[\W_]+|[\W_]+$/g, '').trim();
+                  }
+                  if (detectedIsbn && isbnInput) isbnInput.value = detectedIsbn;
+                  if (suggestedTitle && titleInput && (!titleInput.value.trim() || titleInput.value.trim() === b.title)) titleInput.value = suggestedTitle;
+                  if (suggestedAuthor && authorInput && (!authorInput.value.trim() || authorInput.value.trim() === b.author)) authorInput.value = suggestedAuthor;
+                  bookFormDirty = true;
+                  const found = [detectedIsbn ? 'ISBN: ' + detectedIsbn : '', suggestedTitle ? (uiLanguage === 'es' ? 'Título: ' : 'Title: ') + suggestedTitle : '', suggestedAuthor ? (uiLanguage === 'es' ? 'Autor: ' : 'Author: ') + suggestedAuthor : ''].filter(Boolean);
+                  if (found.length) {
+                    setScanStatus((uiLanguage === 'es' ? 'Datos reconocidos (revísalos): ' : 'Recognized data (please review): ') + found.join(' · '));
+                    if (titleInput) titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (authorInput) authorInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (isbnInput) isbnInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    const searchButton = $('updateBookFromInternet');
+                    if (searchButton) {
+                      searchButton.textContent = uiLanguage === 'es' ? '↻ Buscar datos con estos datos' : '↻ Search using recognized details';
+                      searchButton.onclick = () => previewBookInternetUpdate(b);
+                    }
+                    await previewBookInternetUpdate(b);
+                  } else {
+                    setScanStatus(uiLanguage === 'es' ? 'No se pudo identificar texto o ISBN. Prueba con más luz, menos reflejos y la portada o el código más cerca.' : 'No text or ISBN could be identified. Try better lighting, less glare, and move closer to the cover or barcode.');
+                  }
+                } catch (error) {
+                  console.error('Book scan failed:', error);
+                  setScanStatus(error.message || (uiLanguage === 'es' ? 'No se pudo analizar la imagen.' : 'Could not analyze the image.'));
+                } finally {
+                  scanBookButton.disabled = false;
+                  scanBookInput.value = '';
+                }
+              };
+            }
+
 
             if (b.id) $('deleteBook').onclick = async () => {
               if (!confirm(t('confirmDeleteBook'))) return;
